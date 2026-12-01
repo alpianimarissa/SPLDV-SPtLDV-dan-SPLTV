@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuis Interaktif Matematika Kelas X: SPLDV, SPtLDV, SPLTV</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- MathJax untuk rendering rumus matematika LaTeX -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: {
+        fontCache: 'global',
+        // Mencegah blok SVG matematika tampil sebagai block-level yang memaksa baris baru di teks inline
+        displayAlign: 'center',
+        displayIndent: '0'
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    /* Menjaga ekspresi matematika inline tetap sejajar satu baris di dalam kalimat */
+    #questionText mjx-container[jax="SVG"]:not([display="true"]),
+    #explanationText mjx-container[jax="SVG"]:not([display="true"]),
+    #optionsContainer mjx-container[jax="SVG"]:not([display="true"]) {
+      display: inline-block !important;
+      margin: 0 0.12em !important;
+      vertical-align: middle !important;
+    }
+    /* Menjaga sistem persamaan (cases / array) agar tidak mematahkan alur kalimat */
+    #questionText .mjx-mtable,
+    #explanationText .mjx-mtable {
+      vertical-align: middle !important;
+    }
+    /* Kustomisasi scrollbar halus */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Header & Status Penyimpanan -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+          ∑
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Latihan Interaktif Matematika Kelas X</h1>
+          <p class="text-xs text-slate-500">SPLDV • SPtLDV • SPLTV (60 Soal + Pembahasan)</p>
+        </div>
+      </div>
+
+      <!-- Indikator Status & Statistik -->
+      <div class="flex items-center gap-2 sm:gap-4 flex-wrap">
+        <div id="saveStatus" class="flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="saveStatusText">Tersimpan Otomatis (Offline-Ready)</span>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs sm:text-sm bg-slate-100 px-3 py-1.5 rounded-xl font-semibold">
+          <span class="text-emerald-600" id="scoreCorrect">Benar: 0</span>
+          <span class="text-slate-300">|</span>
+          <span class="text-rose-600" id="scoreWrong">Salah: 0</span>
+          <span class="text-slate-300">|</span>
+          <span class="text-indigo-600" id="scoreProgress">0/60</span>
+        </div>
+
+        <button onclick="openResetModal()" class="text-xs font-semibold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3 py-1.5 rounded-xl transition">
+          Reset Progres
+        </button>
+      </div>
+    </div>
+
+    <!-- Tab Navigasi Materi -->
+    <div class="bg-slate-50/80 border-t border-slate-200/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex gap-2 py-2 overflow-x-auto">
+        <button onclick="switchSection('SPLDV')" id="tab-SPLDV" class="px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap">
+          I. SPLDV (No. 1–20)
+        </button>
+        <button onclick="switchSection('SPtLDV')" id="tab-SPtLDV" class="px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap">
+          II. SPtLDV & Grafik (No. 21–40)
+        </button>
+        <button onclick="switchSection('SPLTV')" id="tab-SPLTV" class="px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap">
+          III. SPLTV (No. 41–60)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- Area Soal Utama (8 Kolom di Desktop) -->
+    <section class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7">
+      <!-- Info Header Soal -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <span id="questionBadge" class="px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold tracking-wide uppercase">
+            SPLDV
+          </span>
+          <span id="questionSubBadge" class="text-xs text-slate-500 font-medium">
+            Persamaan Langsung
+          </span>
+        </div>
+        <span id="questionCounter" class="text-sm font-bold text-slate-700">
+          Soal 1 dari 60
+        </span>
+      </div>
+
+      <!-- Teks Pertanyaan -->
+      <div id="questionText" class="text-base sm:text-lg text-slate-800 leading-relaxed mb-5 font-medium">
+        Memuat soal...
+      </div>
+
+      <!-- Ilustrasi Grafik Soal (Jika ada, misal SPtLDV menentukan persamaan dari grafik) -->
+      <div id="questionGraphContainer" class="hidden mb-6 flex justify-center">
+        <div id="questionGraph" class="p-3 bg-slate-50 border border-slate-200 rounded-2xl max-w-xs w-full"></div>
+      </div>
+
+      <!-- Pilihan Jawaban -->
+      <div id="optionsContainer" class="space-y-3">
+        <!-- Opsi A-E dirender via JS -->
+      </div>
+
+      <!-- Kotak Umpan Balik Langsung & Pembahasan -->
+      <div id="feedbackContainer" class="hidden mt-6 rounded-2xl border p-4 sm:p-5 transition-all">
+        <div class="flex items-center gap-2.5 mb-2">
+          <span id="feedbackIcon" class="w-7 h-7 rounded-full flex items-center justify-center font-bold text-sm"></span>
+          <h3 id="feedbackTitle" class="font-bold text-base"></h3>
+        </div>
+        <div class="text-sm text-slate-700 leading-relaxed space-y-2 border-t border-black/10 pt-3 mt-2">
+          <p class="font-semibold text-slate-900">Pembahasan Lengkap:</p>
+          <div id="explanationText"></div>
+        </div>
+      </div>
+
+      <!-- Tombol Navigasi Bawah -->
+      <div class="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+        <button id="btnPrev" onclick="prevQuestion()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition">
+          <span>←</span> Sebelumnya
+        </button>
+
+        <button id="btnNext" onclick="nextQuestion()" class="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-sm">
+          Selanjutnya <span>→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Panel Navigasi Nomor Soal (4 Kolom di Desktop) -->
+    <aside class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sticky top-32">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-bold text-slate-800 text-sm">Navigasi Nomor Soal</h2>
+        <span id="sectionProgressLabel" class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">
+          0/20 Terjawab
+        </span>
+      </div>
+
+      <!-- Legenda Warna -->
+      <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500 mb-4 pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-1.5">
+          <span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Benar
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="w-3 h-3 rounded bg-rose-500 inline-block"></span> Salah
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="w-3 h-3 rounded bg-slate-100 border border-slate-300 inline-block"></span> Belum
+        </div>
+      </div>
+
+      <!-- Grid Nomor Soal -->
+      <div id="navGrid" class="grid grid-cols-5 gap-2 max-h-[340px] overflow-y-auto pr-1">
+        <!-- Tombol nomor 1-60 dirender via JS -->
+      </div>
+
+      <!-- Ringkasan Cepat -->
+      <div class="mt-5 pt-4 border-t border-slate-100">
+        <div class="flex justify-between text-xs text-slate-600 mb-1.5 font-medium">
+          <span>Total Progres Keseluruhan</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+          <div id="progressBar" class="bg-indigo-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- Modal Konfirmasi Reset -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+      <h3 class="text-lg font-bold text-slate-900 mb-2">Hapus Semua Jawaban?</h3>
+      <p class="text-sm text-slate-600 mb-6">
+        Seluruh jawaban dan riwayat skor Anda pada ke-60 soal akan diatur ulang ke awal. Tindakan ini tidak dapat dibatalkan.
+      </p>
+      <div class="flex justify-end gap-3">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          Batal
+        </button>
+        <button onclick="confirmReset()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition">
+          Ya, Reset Semua
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase & Storage Persistence Script -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // HELPER GENERATOR SVG GRAFIK SPtLDV PRESISI
+    // =========================================================================
+    function buildCartesiusSVG({ maxX = 7, maxY = 7, minX = -1, minY = -1, step = 1, color = '#2563eb', fillOpacity = 0.25, polygons = [], lines = [], labels = [], showDHP = false, dhpPos = [2, 2] }) {
+      const width = 260;
+      const height = 240;
+      const pad = 26;
+      const plotW = width - pad * 2;
+      const plotH = height - pad * 2;
+
+      const toPxX = (x) => pad + ((x - minX) / (maxX - minX)) * plotW;
+      const toPxY = (y) => height - pad - ((y - minY) / (maxY - minY)) * plotH;
+
+      let gridLines = '';
+      for (let x = Math.ceil(minX / step) * step; x <= maxX; x += step) {
+        const px = toPxX(x);
+        gridLines += `<line x1="${px}" y1="${pad}" x2="${px}" y2="${height - pad}" stroke="#e2e8f0" stroke-width="1"/>`;
+      }
+      for (let y = Math.ceil(minY / step) * step; y <= maxY; y += step) {
+        const py = toPxY(y);
+        gridLines += `<line x1="${pad}" y1="${py}" x2="${width - pad}" y2="${py}" stroke="#e2e8f0" stroke-width="1"/>`;
+      }
+
+      const ox = toPxX(0);
+      const oy = toPxY(0);
+
+      let polySVG = polygons.map(pts => {
+        const ptStr = pts.map(([x, y]) => `${toPxX(x)},${toPxY(y)}`).join(' ');
+        return `<polygon points="${ptStr}" fill="${color}" fill-opacity="${fillOpacity}" />`;
+      }).join('');
+
+      let lineSVG = lines.map(l => {
+        const dash = l.dashed ? 'stroke-dasharray="5,4"' : '';
+        return `<line x1="${toPxX(l.x1)}" y1="${toPxY(l.y1)}" x2="${toPxX(l.x2)}" y2="${toPxY(l.y2)}" stroke="${color}" stroke-width="2.2" ${dash} />`;
+      }).join('');
+
+      let labelSVG = labels.map(lb => {
+        const px = toPxX(lb.x) + (lb.dx || 0);
+        const py = toPxY(lb.y) + (lb.dy || 0);
+        return `<text x="${px}" y="${py}" font-size="11" font-weight="600" fill="#334155" text-anchor="${lb.anchor || 'middle'}">${lb.text}</text>`;
+      }).join('');
+
+      let dhpTag = showDHP
+        ? `<text x="${toPxX(dhpPos[0])}" y="${toPxY(dhpPos[1])}" font-size="11" font-weight="800" fill="#0f172a" text-anchor="middle">DHP</text>`
+        : '';
+
+      const clipId = 'clip_' + Math.random().toString(36).substring(2, 9);
+
+      return `
+        <svg viewBox="0 0 ${width} ${height}" class="w-full h-auto max-w-[240px] mx-auto select-none">
+          <defs>
+            <clipPath id="${clipId}">
+              <rect x="${pad}" y="${pad}" width="${plotW}" height="${plotH}" />
+            </clipPath>
+          </defs>
+          <rect x="${pad}" y="${pad}" width="${plotW}" height="${plotH}" fill="#ffffff" />
+          ${gridLines}
+          <g clip-path="url(#${clipId})">
+            ${polySVG}
+            ${lineSVG}
+          </g>
+          <!-- Sumbu Koordinat -->
+          <line x1="${pad}" y1="${oy}" x2="${width - pad + 6}" y2="${oy}" stroke="#334155" stroke-width="1.6" />
+          <polygon points="${width - pad + 8},${oy} ${width - pad + 2},${oy - 3} ${width - pad + 2},${oy + 3}" fill="#334155" />
+          <text x="${width - pad + 11}" y="${oy + 4}" font-size="11" font-style="italic" font-weight="700" fill="#334155">x</text>
+
+          <line x1="${ox}" y1="${height - pad}" x2="${ox}" y2="${pad - 6}" stroke="#334155" stroke-width="1.6" />
+          <polygon points="${ox},${pad - 8} ${ox - 3},${pad - 2} ${ox + 3},${pad - 2}" fill="#334155" />
+          <text x="${ox - 4}" y="${pad - 11}" font-size="11" font-style="italic" font-weight="700" fill="#334155">y</text>
+
+          ${labelSVG}
+          ${dhpTag}
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // DATA 60 SOAL LENGKAP (SPLDV, SPtLDV, SPLTV)
+    // =========================================================================
+    const QUESTIONS = [
+      // ==================== BAGIAN I: SPLDV (1 - 20) ====================
+      {
+        id: 1, section: 'SPLDV', sub: 'Persamaan Langsung',
+        text: 'Himpunan penyelesaian dari sistem persamaan $2x + 3y = 13$ dan $x - y = -1$ adalah ...',
+        options: ['$\\{(1, 2)\\}$', '$\\{(2, 1)\\}$', '$\\{(2, 3)\\}$', '$\\{(3, 2)\\}$', '$\\{(3, 4)\\}$'],
+        correct: 2,
+        explanation: 'Dari persamaan kedua: $x - y = -1 \\Rightarrow x = y - 1$. Substitusikan ke persamaan pertama: $2(y - 1) + 3y = 13 \\Rightarrow 5y - 2 = 13 \\Rightarrow 5y = 15 \\Rightarrow y = 3$. Maka $x = 3 - 1 = 2$. Jadi, himpunan penyelesaiannya adalah $\\{(2, 3)\\}$.'
+      },
+      {
+        id: 2, section: 'SPLDV', sub: 'Persamaan Langsung',
+        text: 'Diketahui sistem persamaan $3x - 2y = 12$ dan $5x + y = 7$. Nilai dari $4x + 3y$ adalah ...',
+        options: ['$-17$', '$-1$', '$1$', '$5$', '$17$'],
+        correct: 1,
+        explanation: 'Eliminasi $y$ dengan mengalikan persamaan kedua dengan 2: $(3x - 2y) + (10x + 2y) = 12 + 14 \\Rightarrow 13x = 26 \\Rightarrow x = 2$. Substitusi $x = 2$ ke $5x + y = 7 \\Rightarrow 10 + y = 7 \\Rightarrow y = -3$. Maka $4x + 3y = 4(2) + 3(-3) = 8 - 9 = -1$.'
+      },
+      {
+        id: 3, section: 'SPLDV', sub: 'Persamaan Langsung',
+        text: 'Jika $(x_0, y_0)$ merupakan penyelesaian dari sistem persamaan $4x + 5y = 2$ dan $3x - 2y = 13$, maka nilai dari $2x_0 - y_0$ adalah ...',
+        options: ['$4$', '$5$', '$6$', '$8$', '$10$'],
+        correct: 3,
+        explanation: 'Kalikan persamaan (1) dengan 2 dan persamaan (2) dengan 5 untuk mengeliminasi $y$: $(8x + 10y) + (15x - 10y) = 4 + 65 \\Rightarrow 23x = 69 \\Rightarrow x_0 = 3$. Substitusikan $x_0 = 3$ ke (1): $4(3) + 5y = 2 \\Rightarrow 5y = -10 \\Rightarrow y_0 = -2$. Jadi, $2x_0 - y_0 = 2(3) - (-2) = 8$.'
+      },
+      {
+        id: 4, section: 'SPLDV', sub: 'Persamaan Langsung',
+        text: 'Nilai $x$ dan $y$ yang memenuhi sistem persamaan $\\frac{x}{2} + \\frac{y}{3} = 4$ dan $\\frac{x}{4} - \\frac{y}{6} = 1$ berturut-turut adalah ...',
+        options: ['$3$ dan $6$', '$4$ dan $6$', '$6$ dan $2$', '$6$ dan $3$', '$8$ dan $0$'],
+        correct: 3,
+        explanation: 'Kalikan persamaan (1) dengan 6 menjadi $3x + 2y = 24$. Kalikan persamaan (2) dengan 12 menjadi $3x - 2y = 12$. Jumlahkan kedua persamaan: $6x = 36 \\Rightarrow x = 6$. Substitusikan $x = 6$ ke $3x + 2y = 24 \\Rightarrow 18 + 2y = 24 \\Rightarrow 2y = 6 \\Rightarrow y = 3$.'
+      },
+      {
+        id: 5, section: 'SPLDV', sub: 'Persamaan Langsung',
+        text: 'Himpunan penyelesaian dari sistem persamaan $\\frac{2}{x} + \\frac{3}{y} = 2$ dan $\\frac{4}{x} - \\frac{9}{y} = -1$ adalah ...',
+        options: ['$\\{(2, 3)\\}$', '$\\{(3, 2)\\}$', '$\\{(\\frac{1}{2}, \\frac{1}{3})\\}$', '$\\{(\\frac{1}{3}, \\frac{1}{2})\\}$', '$\\{(-2, 3)\\}$'],
+        correct: 0,
+        explanation: 'Misalkan $p = \\frac{1}{x}$ dan $q = \\frac{1}{y}$, maka $2p + 3q = 2$ (kali 3 menjadi $6p + 9q = 6$) dan $4p - 9q = -1$. Dijumlahkan: $10p = 5 \\Rightarrow p = \\frac{1}{2} \\Rightarrow x = 2$. Substitusi $p = \\frac{1}{2}$ ke $2p + 3q = 2 \\Rightarrow 1 + 3q = 2 \\Rightarrow q = \\frac{1}{3} \\Rightarrow y = 3$. Jadi HP $= \\{(2, 3)\\}$.'
+      },
+      {
+        id: 6, section: 'SPLDV', sub: 'Persamaan Langsung',
+        text: 'Diketahui sistem persamaan $2(x + 1) + 3(y - 2) = 8$ dan $3(x - 2) - 2(y + 1) = -11$. Nilai dari $x^2 + y^2$ adalah ...',
+        options: ['$\\frac{117}{13}$', '$\\frac{135}{13}$', '$\\frac{153}{13}$', '$\\frac{169}{13}$', '$\\frac{185}{13}$'],
+        correct: 2,
+        explanation: 'Sederhanakan: $2x + 3y = 12$ dan $3x - 2y = -3$. Eliminasi $y$: $(4x + 6y) + (9x - 6y) = 24 - 9 \\Rightarrow 13x = 15 \\Rightarrow x = \\frac{15}{13}$, dan $y = \\frac{42}{13}$. Maka $x^2 + y^2 = \\frac{225 + 1764}{169} = \\frac{1989}{169} = \\frac{153}{13}$.'
+      },
+      {
+        id: 7, section: 'SPLDV', sub: 'Persamaan Langsung',
+        text: 'Jika sistem persamaan $ax + by = 11$ dan $bx - ay = 3$ memiliki penyelesaian $x = 2$ dan $y = 1$, maka nilai dari $a + b$ adalah ...',
+        options: ['$6,4$', '$6,8$', '$7,0$', '$7,2$', '$7,6$'],
+        correct: 3,
+        explanation: 'Substitusi $x = 2, y = 1$: $2a + b = 11$ dan $2b - a = 3 \\Rightarrow a = 2b - 3$. Substitusi ke persamaan pertama: $2(2b - 3) + b = 11 \\Rightarrow 5b = 17 \\Rightarrow b = 3,4$, sehingga $a = 3,8$. Jadi, $a + b = 3,8 + 3,4 = 7,2$.'
+      },
+      {
+        id: 8, section: 'SPLDV', sub: 'Persamaan Langsung',
+        text: 'Nilai $p$ agar sistem persamaan $3x - 2y = 6$ dan $6x - py = 12$ memiliki tak hingga banyaknya penyelesaian adalah ...',
+        options: ['$-4$', '$-2$', '$2$', '$3$', '$4$'],
+        correct: 4,
+        explanation: 'Syarat memiliki tak hingga banyaknya penyelesaian adalah kedua garis saling berimpit, yaitu perbandingan koefisiennya sama: $\\frac{3}{6} = \\frac{-2}{-p} = \\frac{6}{12} \\Rightarrow \\frac{1}{2} = \\frac{2}{p} \\Rightarrow p = 4$.'
+      },
+      {
+        id: 9, section: 'SPLDV', sub: 'Persamaan Langsung',
+        text: 'Diketahui $2x + y = 5$ dan $x + 2y = 4$. Nilai dari $x + y$ adalah ...',
+        options: ['$1$', '$2$', '$3$', '$4$', '$9$'],
+        correct: 2,
+        explanation: 'Jumlahkan kedua persamaan secara langsung: $(2x + y) + (x + 2y) = 5 + 4 \\Rightarrow 3x + 3y = 9$. Bagi kedua ruas dengan 3 diperoleh $x + y = 3$.'
+      },
+      {
+        id: 10, section: 'SPLDV', sub: 'Persamaan Langsung',
+        text: 'Penyelesaian $(x, y)$ dari sistem persamaan $0,2x + 0,3y = 1,3$ dan $0,5x - 0,2y = 0,4$ adalah ...',
+        options: ['$(1, 3)$', '$(2, 3)$', '$(3, 2)$', '$(3, 1)$', '$(4, 2)$'],
+        correct: 1,
+        explanation: 'Kalikan kedua persamaan dengan 10: $2x + 3y = 13$ dan $5x - 2y = 4$. Eliminasi $y$: $(4x + 6y) + (15x - 6y) = 26 + 12 \\Rightarrow 19x = 38 \\Rightarrow x = 2$. Substitusi $x = 2 \\Rightarrow 4 + 3y = 13 \\Rightarrow y = 3$.'
+      },
+      {
+        id: 11, section: 'SPLDV', sub: 'Soal Cerita',
+        text: 'Harga 3 buku tulis dan 2 pensil di koperasi sekolah adalah Rp13.000,00. Sedangkan harga 2 buku tulis dan 3 pensil yang sama adalah Rp12.000,00. Jika Andi membeli 5 buku tulis dan 4 pensil, uang yang harus dibayarkan Andi adalah ...',
+        options: ['Rp20.000,00', 'Rp21.000,00', 'Rp22.000,00', 'Rp23.000,00', 'Rp25.000,00'],
+        correct: 3,
+        explanation: 'Misal buku $= b$, pensil $= p$: $3b + 2p = 13.000$ dan $2b + 3p = 12.000$. Jumlahkan keduanya: $5b + 5p = 25.000 \\Rightarrow b + p = 5.000$. Kurangkan $2b + 2p = 10.000$ dari $3b + 2p = 13.000 \\Rightarrow b = 3.000$, sehingga $p = 2.000$. Harga $5b + 4p = 5(3.000) + 4(2.000) = \\text{Rp}23.000,00$.'
+      },
+      {
+        id: 12, section: 'SPLDV', sub: 'Soal Cerita',
+        text: 'Umur Pak Budi saat ini 3 kali umur anaknya. Sepuluh tahun yang akan datang, jumlah umur mereka berdua adalah 76 tahun. Umur Pak Budi dan anaknya saat ini berturut-turut adalah ...',
+        options: ['39 tahun dan 13 tahun', '42 tahun dan 14 tahun', '45 tahun dan 15 tahun', '48 tahun dan 16 tahun', '51 tahun dan 17 tahun'],
+        correct: 1,
+        explanation: 'Misal umur Pak Budi $= B$ dan anak $= A$. Diketahui $B = 3A$ dan $(B + 10) + (A + 10) = 76 \\Rightarrow B + A = 56$. Substitusi $B = 3A$: $4A = 56 \\Rightarrow A = 14$ tahun, maka $B = 3(14) = 42$ tahun.'
+      },
+      {
+        id: 13, section: 'SPLDV', sub: 'Soal Cerita',
+        text: 'Keliling sebuah lapangan berbentuk persegi panjang adalah $72\\text{ m}$. Jika selisih antara panjang dan lebar lapangan tersebut adalah $8\\text{ m}$, luas lapangan tersebut adalah ...',
+        options: ['$280\\text{ m}^2$', '$296\\text{ m}^2$', '$308\\text{ m}^2$', '$320\\text{ m}^2$', '$342\\text{ m}^2$'],
+        correct: 2,
+        explanation: '$2(p + l) = 72 \\Rightarrow p + l = 36$ dan $p - l = 8$. Dijumlahkan: $2p = 44 \\Rightarrow p = 22\\text{ m}$, maka $l = 14\\text{ m}$. Luas lapangan $= 22 \\times 14 = 308\\text{ m}^2$.'
+      },
+      {
+        id: 14, section: 'SPLDV', sub: 'Soal Cerita',
+        text: 'Sebuah tempat parkir menampung motor dan mobil. Jumlah seluruh roda kendaraan yang terparkir adalah 110 buah. Jika terdapat 35 kendaraan di tempat parkir tersebut, banyak masing-masing motor dan mobil adalah ...',
+        options: ['10 motor dan 25 mobil', '15 motor dan 20 mobil', '18 motor dan 17 mobil', '20 motor dan 15 mobil', '25 motor dan 10 mobil'],
+        correct: 1,
+        explanation: 'Misal motor $= x$ (2 roda) dan mobil $= y$ (4 roda). Maka $x + y = 35$ dan $2x + 4y = 110 \\Rightarrow x + 2y = 55$. Kurangkan kedua persamaan: $y = 20$ mobil dan $x = 35 - 20 = 15$ motor.'
+      },
+      {
+        id: 15, section: 'SPLDV', sub: 'Soal Cerita',
+        text: 'Jumlah dua buah bilangan bulat adalah 45, sedangkan selisih kedua bilangan tersebut adalah 13. Hasil kali kedua bilangan tersebut adalah ...',
+        options: ['$416$', '$432$', '$450$', '$464$', '$480$'],
+        correct: 3,
+        explanation: '$a + b = 45$ dan $a - b = 13$. Dijumlahkan: $2a = 58 \\Rightarrow a = 29$, sehingga $b = 45 - 29 = 16$. Hasil kali $= 29 \\times 16 = 464$.'
+      },
+      {
+        id: 16, section: 'SPLDV', sub: 'Soal Cerita',
+        text: 'Seorang pedagang kopi mencampur kopi jenis A (Rp40.000,00/kg) dan kopi jenis B (Rp60.000,00/kg). Ia ingin membuat $20\\text{ kg}$ kopi campuran seharga Rp48.000,00/kg. Banyak masing-masing kopi jenis A dan B yang harus dicampurkan adalah ...',
+        options: ['$8\\text{ kg}$ kopi A dan $12\\text{ kg}$ kopi B', '$10\\text{ kg}$ kopi A dan $10\\text{ kg}$ kopi B', '$11\\text{ kg}$ kopi A dan $9\\text{ kg}$ kopi B', '$12\\text{ kg}$ kopi A dan $8\\text{ kg}$ kopi B', '$14\\text{ kg}$ kopi A dan $6\\text{ kg}$ kopi B'],
+        correct: 3,
+        explanation: '$x + y = 20$ dan $40.000x + 60.000y = 20(48.000) \\Rightarrow 2x + 3y = 48$. Substitusi $y = 20 - x$: $2x + 3(20 - x) = 48 \\Rightarrow 60 - x = 48 \\Rightarrow x = 12\\text{ kg}$ kopi A dan $y = 8\\text{ kg}$ kopi B.'
+      },
+      {
+        id: 17, section: 'SPLDV', sub: 'Soal Cerita',
+        text: 'Sebuah pecahan bernilai $\\frac{2}{3}$ jika pembilang dan penyebutnya masing-masing ditambah 1. Namun, jika masing-masing dikurangi 1, pecahan tersebut bernilai $\\frac{1}{2}$. Pecahan asal tersebut adalah ...',
+        options: ['$\\frac{2}{5}$', '$\\frac{3}{4}$', '$\\frac{3}{5}$', '$\\frac{4}{5}$', '$\\frac{5}{7}$'],
+        correct: 2,
+        explanation: 'Dari $\\frac{x+1}{y+1} = \\frac{2}{3} \\Rightarrow 3x - 2y = -1$. Dari $\\frac{x-1}{y-1} = \\frac{1}{2} \\Rightarrow y = 2x - 1$. Substitusikan: $3x - 2(2x - 1) = -1 \\Rightarrow -x + 2 = -1 \\Rightarrow x = 3$, maka $y = 5$. Pecahan asalnya $\\frac{3}{5}$.'
+      },
+      {
+        id: 18, section: 'SPLDV', sub: 'Soal Cerita',
+        text: 'Dua tahun lalu, umur kakak 2 kali umur adik. Tiga tahun yang akan datang, perbandingan umur kakak dan adik adalah $5 : 3$. Jumlah umur mereka berdua sekarang adalah ...',
+        options: ['28 tahun', '30 tahun', '32 tahun', '34 tahun', '36 tahun'],
+        correct: 3,
+        explanation: '$K - 2 = 2(D - 2) \\Rightarrow K = 2D - 2$ dan $3(K + 3) = 5(D + 3) \\Rightarrow 3K - 5D = 6$. Substitusikan $K$: $3(2D - 2) - 5D = 6 \\Rightarrow D = 12$, sehingga $K = 22$. Jumlah umur mereka sekarang $= 22 + 12 = 34$ tahun.'
+      },
+      {
+        id: 19, section: 'SPLDV', sub: 'Soal Cerita',
+        text: 'Dalam sebuah pertunjukan seni terjual 250 lembar tiket (VIP Rp50.000,00 dan Reguler Rp30.000,00). Jika total pemasukan penjualan tiket adalah Rp9.500.000,00, banyak tiket VIP yang terjual adalah ...',
+        options: ['75 lembar', '100 lembar', '125 lembar', '150 lembar', '175 lembar'],
+        correct: 1,
+        explanation: '$v + r = 250$ dan $50.000v + 30.000r = 9.500.000 \\Rightarrow 5v + 3r = 950$. Substitusikan $r = 250 - v$: $5v + 3(250 - v) = 950 \\Rightarrow 2v = 200 \\Rightarrow v = 100$ lembar.'
+      },
+      {
+        id: 20, section: 'SPLDV', sub: 'Soal Cerita',
+        text: 'Sebuah perahu menyusuri sungai sejauh $24\\text{ km}$ searah arus dalam waktu 2 jam. Ketika kembali melawan arus pada jarak yang sama dibutuhkan waktu 3 jam. Kecepatan perahu di air tenang dan kecepatan arus sungai berturut-turut adalah ...',
+        options: ['$8\\text{ km/jam}$ dan $2\\text{ km/jam}$', '$9\\text{ km/jam}$ dan $3\\text{ km/jam}$', '$10\\text{ km/jam}$ dan $2\\text{ km/jam}$', '$10\\text{ km/jam}$ dan $4\\text{ km/jam}$', '$12\\text{ km/jam}$ dan $2\\text{ km/jam}$'],
+        correct: 2,
+        explanation: 'Searah arus: $v_p + v_a = \\frac{24}{2} = 12\\text{ km/jam}$. Melawan arus: $v_p - v_a = \\frac{24}{3} = 8\\text{ km/jam}$. Dijumlahkan: $2v_p = 20 \\Rightarrow v_p = 10\\text{ km/jam}$ dan $v_a = 2\\text{ km/jam}$.'
+      },
+
+      // ==================== BAGIAN II: SPtLDV (21 - 40) ====================
+      {
+        id: 21, section: 'SPtLDV', sub: 'Menentukan Grafik DHP',
+        text: 'Daerah himpunan penyelesaian (DHP) yang diarsir untuk sistem pertidaksamaan $2x + y \\le 6$, $x + 2y \\le 6$, $x \\ge 0$, dan $y \\ge 0$ ditunjukkan oleh grafik ...',
+        isGraphOptions: true,
+        options: [
+          buildCartesiusSVG({ maxX: 7, maxY: 7, color: '#2563eb', polygons: [[[0,0],[3,0],[2,2],[0,3]]], lines: [{x1:0,y1:6,x2:3,y2:0},{x1:0,y1:3,x2:6,y2:0}], labels: [{x:0,y:6,text:'6',dx:-8,dy:3},{x:0,y:3,text:'3',dx:-8,dy:3},{x:3,y:0,text:'3',dy:13},{x:6,y:0,text:'6',dy:13}] }),
+          buildCartesiusSVG({ maxX: 7, maxY: 7, color: '#2563eb', polygons: [[[0,3],[2,2],[0,6]]], lines: [{x1:0,y1:6,x2:3,y2:0},{x1:0,y1:3,x2:6,y2:0}], labels: [{x:0,y:6,text:'6',dx:-8,dy:3},{x:0,y:3,text:'3',dx:-8,dy:3},{x:3,y:0,text:'3',dy:13},{x:6,y:0,text:'6',dy:13}] }),
+          buildCartesiusSVG({ maxX: 7, maxY: 7, color: '#2563eb', polygons: [[[3,0],[6,0],[2,2]]], lines: [{x1:0,y1:6,x2:3,y2:0},{x1:0,y1:3,x2:6,y2:0}], labels: [{x:0,y:6,text:'6',dx:-8,dy:3},{x:0,y:3,text:'3',dx:-8,dy:3},{x:3,y:0,text:'3',dy:13},{x:6,y:0,text:'6',dy:13}] }),
+          buildCartesiusSVG({ maxX: 7, maxY: 7, color: '#2563eb', polygons: [[[0,7],[0,6],[2,2],[6,0],[7,0],[7,7]]], lines: [{x1:0,y1:6,x2:3,y2:0},{x1:0,y1:3,x2:6,y2:0}], labels: [{x:0,y:6,text:'6',dx:-8,dy:3},{x:0,y:3,text:'3',dx:-8,dy:3},{x:3,y:0,text:'3',dy:13},{x:6,y:0,text:'6',dy:13}] }),
+          buildCartesiusSVG({ maxX: 7, maxY: 7, color: '#2563eb', polygons: [[[0,0],[3,0],[0,3]]], lines: [{x1:0,y1:6,x2:6,y2:0},{x1:0,y1:3,x2:3,y2:0}], labels: [{x:0,y:6,text:'6',dx:-8,dy:3},{x:0,y:3,text:'3',dx:-8,dy:3},{x:3,y:0,text:'3',dy:13},{x:6,y:0,text:'6',dy:13}] })
+        ],
+        correct: 0,
+        explanation: 'Garis $2x + y = 6$ memotong sumbu di $(0, 6)$ dan $(3, 0)$. Garis $x + 2y = 6$ memotong sumbu di $(0, 3)$ dan $(6, 0)$. Karena keduanya bertanda $\\le$ (uji titik $(0,0)$ bernilai benar), maka daerah arsiran berada di bawah kedua garis di kuadran I membentuk segi empat dengan titik sudut $(0,0), (3,0), (2,2), (0,3)$.'
+      },
+      {
+        id: 22, section: 'SPtLDV', sub: 'Menentukan Grafik DHP',
+        text: 'Grafik daerah himpunan penyelesaian yang memenuhi sistem pertidaksamaan $3x + 2y \\ge 12$, $x + y \\le 6$, $x \\ge 0$, dan $y \\ge 0$ adalah ...',
+        isGraphOptions: true,
+        options: [
+          buildCartesiusSVG({ maxX: 7, maxY: 7, color: '#16a34a', polygons: [[[0,0],[4,0],[0,6]]], lines: [{x1:0,y1:6,x2:4,y2:0},{x1:0,y1:6,x2:6,y2:0}], labels: [{x:0,y:6,text:'6',dx:-8,dy:3},{x:4,y:0,text:'4',dy:13},{x:6,y:0,text:'6',dy:13}] }),
+          buildCartesiusSVG({ maxX: 7, maxY: 7, color: '#16a34a', polygons: [[[0,6],[4,0],[6,0]]], lines: [{x1:0,y1:6,x2:4,y2:0},{x1:0,y1:6,x2:6,y2:0}], labels: [{x:0,y:6,text:'6',dx:-8,dy:3},{x:4,y:0,text:'4',dy:13},{x:6,y:0,text:'6',dy:13}] }),
+          buildCartesiusSVG({ maxX: 7, maxY: 7, color: '#16a34a', polygons: [[[0,7],[0,6],[6,0],[7,0],[7,7]]], lines: [{x1:0,y1:6,x2:4,y2:0},{x1:0,y1:6,x2:6,y2:0}], labels: [{x:0,y:6,text:'6',dx:-8,dy:3},{x:4,y:0,text:'4',dy:13},{x:6,y:0,text:'6',dy:13}] }),
+          buildCartesiusSVG({ maxX: 7, maxY: 7, color: '#16a34a', polygons: [[[0,6],[3,0],[6,0]]], lines: [{x1:0,y1:6,x2:3,y2:0},{x1:0,y1:6,x2:6,y2:0}], labels: [{x:0,y:6,text:'6',dx:-8,dy:3},{x:3,y:0,text:'3',dy:13},{x:6,y:0,text:'6',dy:13}] }),
+          buildCartesiusSVG({ maxX: 7, maxY: 7, color: '#16a34a', polygons: [[[0,4],[0,6],[6,0]]], lines: [{x1:0,y1:4,x2:6,y2:0},{x1:0,y1:6,x2:6,y2:0}], labels: [{x:0,y:6,text:'6',dx:-8,dy:3},{x:0,y:4,text:'4',dx:-8,dy:3},{x:6,y:0,text:'6',dy:13}] })
+        ],
+        correct: 1,
+        explanation: 'Garis $3x + 2y = 12$ melalui $(0, 6)$ dan $(4, 0)$ dengan arsiran menjauhi $(0,0)$ karena $\\ge 12$. Garis $x + y = 6$ melalui $(0, 6)$ dan $(6, 0)$ dengan arsiran mendekati $(0,0)$ karena $\\le 6$. Irisannya membentuk segitiga dengan titik sudut $(0,6), (4,0), (6,0)$.'
+      },
+      {
+        id: 23, section: 'SPtLDV', sub: 'Menentukan Grafik DHP',
+        text: 'Grafik daerah penyelesaian dari sistem pertidaksamaan $2x + 3y < 12$, $x - y \\ge 1$, dan $y > 0$ dengan jenis garis batas yang tepat adalah ...',
+        isGraphOptions: true,
+        options: [
+          buildCartesiusSVG({ maxX: 7, maxY: 5, minY: -2, color: '#ea580c', polygons: [[[1,0],[6,0],[3,2]]], lines: [{x1:0,y1:4,x2:6,y2:0},{x1:-1,y1:-2,x2:5,y2:4}], labels: [{x:0,y:4,text:'4',dx:-8,dy:3},{x:0,y:-1,text:'-1',dx:-10,dy:3},{x:1,y:0,text:'1',dy:13},{x:6,y:0,text:'6',dy:13}] }),
+          buildCartesiusSVG({ maxX: 7, maxY: 5, minY: -2, color: '#ea580c', polygons: [[[0,0],[1,0],[3,2],[0,4]]], lines: [{x1:0,y1:4,x2:6,y2:0,dashed:true},{x1:-1,y1:-2,x2:5,y2:4},{x1:-1,y1:0,x2:7,y2:0,dashed:true}], labels: [{x:0,y:4,text:'4',dx:-8,dy:3},{x:0,y:-1,text:'-1',dx:-10,dy:3},{x:1,y:0,text:'1',dy:13},{x:6,y:0,text:'6',dy:13}] }),
+          buildCartesiusSVG({ maxX: 7, maxY: 5, minY: -2, color: '#ea580c', polygons: [[[1,0],[6,0],[3,2]]], lines: [{x1:0,y1:4,x2:6,y2:0,dashed:true},{x1:-1,y1:-2,x2:5,y2:4},{x1:-1,y1:0,x2:7,y2:0,dashed:true}], labels: [{x:0,y:4,text:'4',dx:-8,dy:3},{x:0,y:-1,text:'-1',dx:-10,dy:3},{x:1,y:0,text:'1',dy:13},{x:6,y:0,text:'6',dy:13}] }),
+          buildCartesiusSVG({ maxX: 7, maxY: 5, minY: -2, color: '#ea580c', polygons: [[[1,0],[6,0],[3,2]]], lines: [{x1:0,y1:4,x2:6,y2:0},{x1:-1,y1:-2,x2:5,y2:4,dashed:true}], labels: [{x:0,y:4,text:'4',dx:-8,dy:3},{x:0,y:-1,text:'-1',dx:-10,dy:3},{x:1,y:0,text:'1',dy:13},{x:6,y:0,text:'6',dy:13}] }),
+          buildCartesiusSVG({ maxX: 7, maxY: 5, minY: -2, color: '#ea580c', polygons: [[[0,4],[3,2],[5,4],[0,5]]], lines: [{x1:0,y1:4,x2:6,y2:0,dashed:true},{x1:-1,y1:-2,x2:5,y2:4}], labels: [{x:0,y:4,text:'4',dx:-8,dy:3},{x:0,y:-1,text:'-1',dx:-10,dy:3},{x:1,y:0,text:'1',dy:13},{x:6,y:0,text:'6',dy:13}] })
+        ],
+        correct: 2,
+        explanation: 'Garis $2x + 3y < 12$ digambar putus-putus (tanpa tanda sama dengan) melalui $(0,4)$ dan $(6,0)$ dengan arsiran ke bawah. Garis $x - y \\ge 1$ digambar garis penuh/tegas melalui $(0,-1)$ dan $(1,0)$ dengan arsiran ke kanan bawah. Sumbu $x$ ($y > 0$) putus-putus dengan arsiran di atas sumbu $x$.'
+      },
+      {
+        id: 24, section: 'SPtLDV', sub: 'Menentukan Grafik DHP',
+        text: 'Grafik daerah himpunan penyelesaian yang sesuai untuk $x + 2y \\ge 4$, $3x + y \\ge 6$, $x \\ge 0$, dan $y \\ge 0$ adalah ...',
+        isGraphOptions: true,
+        options: [
+          buildCartesiusSVG({ maxX: 7, maxY: 7, color: '#9333ea', polygons: [[[0,0],[2,0],[1.6,1.2],[0,2]]], lines: [{x1:0,y1:2,x2:4,y2:0},{x1:0,y1:6,x2:2,y2:0}], labels: [{x:0,y:6,text:'6',dx:-8,dy:3},{x:0,y:2,text:'2',dx:-8,dy:3},{x:2,y:0,text:'2',dy:13},{x:4,y:0,text:'4',dy:13}] }),
+          buildCartesiusSVG({ maxX: 7, maxY: 7, color: '#9333ea', polygons: [[[0,2],[1.6,1.2],[0,6]]], lines: [{x1:0,y1:2,x2:4,y2:0},{x1:0,y1:6,x2:2,y2:0}], labels: [{x:0,y:6,text:'6',dx:-8,dy:3},{x:0,y:2,text:'2',dx:-8,dy:3},{x:2,y:0,text:'2',dy:13},{x:4,y:0,text:'4',dy:13}] }),
+          buildCartesiusSVG({ maxX: 7, maxY: 7, color: '#9333ea', polygons: [[[2,0],[4,0],[1.6,1.2]]], lines: [{x1:0,y1:2,x2:4,y2:0},{x1:0,y1:6,x2:2,y2:0}], labels: [{x:0,y:6,text:'6',dx:-8,dy:3},{x:0,y:2,text:'2',dx:-8,dy:3},{x:2,y:0,text:'2',dy:13},{x:4,y:0,text:'4',dy:13}] }),
+          buildCartesiusSVG({ maxX: 7, maxY: 7, color: '#9333ea', polygons: [[[0,7],[0,6],[1.6,1.2],[4,0],[7,0],[7,7]]], lines: [{x1:0,y1:2,x2:4,y2:0},{x1:0,y1:6,x2:2,y2:0}], labels: [{x:0,y:6,text:'6',dx:-8,dy:3},{x:0,y:2,text:'2',dx:-8,dy:3},{x:2,y:0,text:'2',dy:13},{x:4,y:0,text:'4',dy:13}] }),
+          buildCartesiusSVG({ maxX: 7, maxY: 7, color: '#9333ea', polygons: [[[0,7],[0,6],[4,0],[7,0],[7,7]]], lines: [{x1:0,y1:4,x2:2,y2:0},{x1:0,y1:6,x2:4,y2:0}], labels: [{x:0,y:6,text:'6',dx:-8,dy:3},{x:0,y:4,text:'4',dx:-8,dy:3},{x:2,y:0,text:'2',dy:13},{x:4,y:0,text:'4',dy:13}] })
+        ],
+        correct: 3,
+        explanation: 'Garis $x + 2y = 4$ melalui $(0, 2)$ dan $(4, 0)$; garis $3x + y = 6$ melalui $(0, 6)$ dan $(2, 0)$. Karena keduanya bertanda $\\ge$, DHP berada di bagian luar (atas kanan) yang menjauhi titik $(0,0)$.'
+      },
+      {
+        id: 25, section: 'SPtLDV', sub: 'Menentukan Grafik DHP',
+        text: 'Grafik DHP yang memenuhi sistem pertidaksamaan $x + y \\le 5$, $1 \\le x \\le 4$, dan $y \\ge 0$ adalah ...',
+        isGraphOptions: true,
+        options: [
+          buildCartesiusSVG({ maxX: 6, maxY: 6, color: '#0d9488', polygons: [[[1,0],[4,0],[4,1],[1,4]]], lines: [{x1:0,y1:5,x2:5,y2:0},{x1:1,y1:-1,x2:1,y2:6},{x1:4,y1:-1,x2:4,y2:6}], labels: [{x:0,y:5,text:'5',dx:-8,dy:3},{x:1,y:0,text:'1',dy:13},{x:4,y:0,text:'4',dy:13},{x:5,y:0,text:'5',dy:13}] }),
+          buildCartesiusSVG({ maxX: 6, maxY: 6, color: '#0d9488', polygons: [[[1,4],[4,1],[4,6],[1,6]]], lines: [{x1:0,y1:5,x2:5,y2:0},{x1:1,y1:-1,x2:1,y2:6},{x1:4,y1:-1,x2:4,y2:6}], labels: [{x:0,y:5,text:'5',dx:-8,dy:3},{x:1,y:0,text:'1',dy:13},{x:4,y:0,text:'4',dy:13},{x:5,y:0,text:'5',dy:13}] }),
+          buildCartesiusSVG({ maxX: 6, maxY: 6, color: '#0d9488', polygons: [[[0,1],[4,1],[1,4],[0,4]]], lines: [{x1:0,y1:5,x2:5,y2:0},{x1:-1,y1:1,x2:6,y2:1},{x1:-1,y1:4,x2:6,y2:4}], labels: [{x:0,y:5,text:'5',dx:-8,dy:3},{x:0,y:1,text:'1',dx:-8,dy:3},{x:0,y:4,text:'4',dx:-8,dy:3},{x:5,y:0,text:'5',dy:13}] }),
+          buildCartesiusSVG({ maxX: 6, maxY: 6, color: '#0d9488', polygons: [[[0,0],[4,0],[4,1],[0,5]]], lines: [{x1:0,y1:5,x2:5,y2:0},{x1:4,y1:-1,x2:4,y2:6}], labels: [{x:0,y:5,text:'5',dx:-8,dy:3},{x:4,y:0,text:'4',dy:13},{x:5,y:0,text:'5',dy:13}] }),
+          buildCartesiusSVG({ maxX: 6, maxY: 6, color: '#0d9488', polygons: [[[4,0],[5,0],[4,1]]], lines: [{x1:0,y1:5,x2:5,y2:0},{x1:1,y1:-1,x2:1,y2:6},{x1:4,y1:-1,x2:4,y2:6}], labels: [{x:0,y:5,text:'5',dx:-8,dy:3},{x:1,y:0,text:'1',dy:13},{x:4,y:0,text:'4',dy:13},{x:5,y:0,text:'5',dy:13}] })
+        ],
+        correct: 0,
+        explanation: 'DHP dibatasi di bawah garis $x + y = 5$ (melalui $(0,5)$ dan $(5,0)$), berada di antara dua garis vertikal $x = 1$ dan $x = 4$, serta di atas sumbu $x$ ($y \\ge 0$) membentuk trapesium siku-siku.'
+      },
+      {
+        id: 26, section: 'SPtLDV', sub: 'Menentukan Grafik DHP',
+        text: 'Grafik daerah himpunan penyelesaian (DHP) dari sistem pertidaksamaan $2x - y \\le 4$, $x + 2y \\le 8$, $x \\ge 0$, dan $y \\ge 0$ adalah ...',
+        isGraphOptions: true,
+        options: [
+          buildCartesiusSVG({ maxX: 9, maxY: 5, color: '#0284c7', polygons: [[[2,0],[8,0],[3.2,2.4]]], lines: [{x1:1.5,y1:-1,x2:4.5,y2:5},{x1:0,y1:4,x2:8,y2:0}], labels: [{x:0,y:4,text:'4',dx:-8,dy:3},{x:2,y:0,text:'2',dy:13},{x:8,y:0,text:'8',dy:13}] }),
+          buildCartesiusSVG({ maxX: 9, maxY: 5, color: '#0284c7', polygons: [[[0,4],[3.2,2.4],[4.5,5],[0,5]]], lines: [{x1:1.5,y1:-1,x2:4.5,y2:5},{x1:0,y1:4,x2:8,y2:0}], labels: [{x:0,y:4,text:'4',dx:-8,dy:3},{x:2,y:0,text:'2',dy:13},{x:8,y:0,text:'8',dy:13}] }),
+          buildCartesiusSVG({ maxX: 9, maxY: 5, color: '#0284c7', polygons: [[[0,0],[2,0],[3.2,2.4],[0,4]]], lines: [{x1:1.5,y1:-1,x2:4.5,y2:5},{x1:0,y1:4,x2:8,y2:0}], labels: [{x:0,y:4,text:'4',dx:-8,dy:3},{x:2,y:0,text:'2',dy:13},{x:8,y:0,text:'8',dy:13}] }),
+          buildCartesiusSVG({ maxX: 9, maxY: 5, color: '#0284c7', polygons: [[[0,0],[2,0],[0,4]]], lines: [{x1:0,y1:4,x2:2,y2:0},{x1:0,y1:4,x2:8,y2:0}], labels: [{x:0,y:4,text:'4',dx:-8,dy:3},{x:2,y:0,text:'2',dy:13},{x:8,y:0,text:'8',dy:13}] }),
+          buildCartesiusSVG({ maxX: 9, maxY: 5, color: '#0284c7', polygons: [[[3.2,2.4],[8,0],[9,0],[9,5],[4.5,5]]], lines: [{x1:1.5,y1:-1,x2:4.5,y2:5},{x1:0,y1:4,x2:8,y2:0}], labels: [{x:0,y:4,text:'4',dx:-8,dy:3},{x:2,y:0,text:'2',dy:13},{x:8,y:0,text:'8',dy:13}] })
+        ],
+        correct: 2,
+        explanation: 'Garis $2x - y = 4$ melalui $(0,-4)$ dan $(2,0)$; uji $(0,0) \\Rightarrow 0 \\le 4$ (benar, arsiran ke kiri atas memuat $(0,0)$). Garis $x + 2y = 8$ melalui $(0,4)$ dan $(8,0)$; uji $(0,0) \\Rightarrow 0 \\le 8$ (benar, arsiran ke bawah). Irisannya di kuadran I adalah segi empat $(0,0), (2,0), (3.2, 2.4), (0,4)$.'
+      },
+      {
+        id: 27, section: 'SPtLDV', sub: 'Menentukan Persamaan dari Grafik',
+        text: 'Sistem pertidaksamaan linear dua variabel yang sesuai dengan daerah yang diarsir (DHP) pada grafik berikut adalah ...',
+        graph: buildCartesiusSVG({ maxX: 7, maxY: 5, color: '#2563eb', polygons: [[[0,0],[4,0],[3,2],[0,4]]], lines: [{x1:0,y1:4,x2:6,y2:0},{x1:1.5,y1:5,x2:4,y2:0}], labels: [{x:0,y:4,text:'4',dx:-8,dy:3},{x:4,y:0,text:'4',dy:13},{x:6,y:0,text:'6',dy:13}], showDHP: true, dhpPos: [1.8, 1.5] }),
+        options: [
+          '$2x + 3y \\le 12$; $2x + y \\le 8$; $x \\ge 0$; $y \\ge 0$',
+          '$3x + 2y \\le 12$; $x + 2y \\le 8$; $x \\ge 0$; $y \\ge 0$',
+          '$2x + 3y \\ge 12$; $2x + y \\le 8$; $x \\ge 0$; $y \\ge 0$',
+          '$2x + 3y \\le 12$; $2x + y \\ge 8$; $x \\ge 0$; $y \\ge 0$',
+          '$4x + 6y \\ge 24$; $2x + y \\ge 8$; $x \\ge 0$; $y \\ge 0$'
+        ],
+        correct: 0,
+        explanation: 'Garis pertama memotong $(0, 4)$ dan $(6, 0) \\Rightarrow 4x + 6y \\le 24 \\Leftrightarrow 2x + 3y \\le 12$. Garis kedua melalui $(4, 0)$ dan titik potong $(3, 2)$ memiliki persamaan $2x + y \\le 8$ (memotong sumbu $y$ di $(0, 8)$). Karena di kuadran I, berlaku $x \\ge 0, y \\ge 0$.'
+      },
+      {
+        id: 28, section: 'SPtLDV', sub: 'Menentukan Persamaan dari Grafik',
+        text: 'Sistem pertidaksamaan yang membentuk daerah himpunan penyelesaian (DHP) pada gambar di bawah ini adalah ...',
+        graph: buildCartesiusSVG({ maxX: 7, maxY: 7, color: '#16a34a', polygons: [[[0,7],[0,4],[2,2],[6,0],[7,0],[7,7]]], lines: [{x1:0,y1:4,x2:4,y2:0},{x1:0,y1:3,x2:6,y2:0}], labels: [{x:0,y:4,text:'4',dx:-8,dy:3},{x:0,y:3,text:'3',dx:-8,dy:3},{x:4,y:0,text:'4',dy:13},{x:6,y:0,text:'6',dy:13}], showDHP: true, dhpPos: [4.2, 4.2] }),
+        options: [
+          '$x + y \\le 4$; $x + 2y \\le 6$; $x \\ge 0$; $y \\ge 0$',
+          '$x + y \\ge 4$; $2x + y \\ge 6$; $x \\ge 0$; $y \\ge 0$',
+          '$x + y \\ge 4$; $x + 2y \\ge 6$; $x \\ge 0$; $y \\ge 0$',
+          '$x + y \\ge 4$; $x + 2y \\le 6$; $x \\ge 0$; $y \\ge 0$',
+          '$x + y \\le 4$; $x + 2y \\ge 6$; $x \\ge 0$; $y \\ge 0$'
+        ],
+        correct: 2,
+        explanation: 'Garis melalui $(0, 4)$ dan $(4, 0)$ memiliki persamaan $x + y = 4$; karena arsiran menjauhi $(0,0)$, tandanya $\\ge 4$. Garis melalui $(0, 3)$ dan $(6, 0)$ memiliki persamaan $3x + 6y = 18 \\Leftrightarrow x + 2y = 6$; arsiran menjauhi $(0,0)$, tandanya $\\ge 6$.'
+      },
+      {
+        id: 29, section: 'SPtLDV', sub: 'Menentukan Persamaan dari Grafik',
+        text: 'Perhatikan grafik dengan garis batas tegas dan putus-putus berikut. Sistem pertidaksamaan yang tepat adalah ...',
+        graph: buildCartesiusSVG({ maxX: 6, maxY: 6, color: '#ea580c', polygons: [[[0,4],[0,5],[5,0],[2,0]]], lines: [{x1:0,y1:5,x2:5,y2:0,dashed:true},{x1:0,y1:4,x2:2,y2:0}], labels: [{x:0,y:5,text:'5',dx:-8,dy:3},{x:0,y:4,text:'4',dx:-8,dy:3},{x:2,y:0,text:'2',dy:13},{x:5,y:0,text:'5',dy:13}], showDHP: true, dhpPos: [2.1, 2.1] }),
+        options: [
+          '$x + y \\le 5$; $2x + y \\ge 4$; $x \\ge 0$; $y \\ge 0$',
+          '$x + y < 5$; $2x + y \\ge 4$; $x \\ge 0$; $y \\ge 0$',
+          '$x + y < 5$; $x + 2y \\ge 4$; $x \\ge 0$; $y \\ge 0$',
+          '$x + y > 5$; $2x + y \\le 4$; $x \\ge 0$; $y \\ge 0$',
+          '$x + y \\le 5$; $2x + y > 4$; $x \\ge 0$; $y \\ge 0$'
+        ],
+        correct: 1,
+        explanation: 'Garis putus-putus melalui $(0, 5)$ dan $(5, 0)$ dengan arsiran ke bawah menghasilkan $x + y < 5$ (tanpa sama dengan karena garis putus-putus). Garis tegas melalui $(0, 4)$ dan $(2, 0)$ dengan arsiran ke atas menghasilkan $4x + 2y \\ge 8 \\Leftrightarrow 2x + y \\ge 4$.'
+      },
+      {
+        id: 30, section: 'SPtLDV', sub: 'Menentukan Persamaan dari Grafik',
+        text: 'Sistem pertidaksamaan dari daerah segitiga yang diarsir berikut adalah ...',
+        graph: buildCartesiusSVG({ maxX: 6, maxY: 6, minX: -2, color: '#9333ea', polygons: [[[0,1],[0,5],[2,3]]], lines: [{x1:0,y1:5,x2:5,y2:0},{x1:-1,y1:0,x2:5,y2:6}], labels: [{x:0,y:5,text:'5',dx:-8,dy:3},{x:0,y:1,text:'1',dx:-8,dy:3},{x:5,y:0,text:'5',dy:13},{x:-1,y:0,text:'-1',dy:13}], showDHP: true, dhpPos: [0.7, 3.1] }),
+        options: [
+          '$x + y \\le 5$; $x - y \\ge -1$; $x \\ge 0$',
+          '$x + y \\ge 5$; $x - y \\le -1$; $x \\ge 0$',
+          '$x + y \\le 5$; $x - y \\le -1$; $x \\ge 0$',
+          '$x + y \\le 5$; $x + y \\ge 1$; $x \\ge 0$',
+          '$x + y \\ge 5$; $x - y \\ge 1$; $y \\ge 0$'
+        ],
+        correct: 2,
+        explanation: 'Garis melalui $(0, 5)$ dan $(5, 0)$ dengan arsiran di bawahnya adalah $x + y \\le 5$. Garis melalui $(-1, 0)$ dan $(0, 1)$ adalah $x - y = -1$; uji titik $(0, 3)$ di dalam DHP memberikan $0 - 3 = -3 \\le -1$, sehingga $x - y \\le -1$. Dibatasi sumbu $y$ di kanan ($x \\ge 0$).'
+      },
+      {
+        id: 31, section: 'SPtLDV', sub: 'Menentukan Persamaan dari Grafik',
+        text: 'Sistem pertidaksamaan linear dua variabel yang memenuhi grafik daerah penyelesaian berikut adalah ...',
+        graph: buildCartesiusSVG({ maxX: 7, maxY: 5, color: '#0d9488', polygons: [[[1,1],[4.5,1],[1,3.333]]], lines: [{x1:0,y1:4,x2:6,y2:0},{x1:-1,y1:1,x2:7,y2:1},{x1:1,y1:-1,x2:1,y2:5}], labels: [{x:0,y:4,text:'4',dx:-8,dy:3},{x:0,y:1,text:'1',dx:-8,dy:3},{x:1,y:0,text:'1',dy:13},{x:6,y:0,text:'6',dy:13}], showDHP: true, dhpPos: [2.1, 1.7] }),
+        options: [
+          '$3x + 2y \\le 12$; $x \\ge 1$; $y \\ge 1$',
+          '$2x + 3y \\le 12$; $x \\ge 1$; $y \\ge 1$',
+          '$2x + 3y \\ge 12$; $x \\ge 1$; $y \\ge 1$',
+          '$2x + 3y \\le 12$; $x \\le 1$; $y \\le 1$',
+          '$2x + 3y \\le 12$; $x \\ge 1$; $y \\le 1$'
+        ],
+        correct: 1,
+        explanation: 'Garis miring melalui $(0, 4)$ dan $(6, 0)$ menghasilkan $4x + 6y \\le 24 \\Leftrightarrow 2x + 3y \\le 12$. Daerah berada di sebelah kanan garis vertikal $x = 1$ ($x \\ge 1$) dan di atas garis horizontal $y = 1$ ($y \\ge 1$).'
+      },
+      {
+        id: 32, section: 'SPtLDV', sub: 'Menentukan Persamaan dari Grafik',
+        text: 'Sistem pertidaksamaan yang sesuai dengan grafik daerah penyelesaian berbentuk segi empat berikut adalah ...',
+        graph: buildCartesiusSVG({ maxX: 7, maxY: 7, color: '#dc2626', polygons: [[[0,2],[0,6],[6,0],[4,0]]], lines: [{x1:0,y1:6,x2:6,y2:0},{x1:0,y1:2,x2:4,y2:0}], labels: [{x:0,y:6,text:'6',dx:-8,dy:3},{x:0,y:2,text:'2',dx:-8,dy:3},{x:4,y:0,text:'4',dy:13},{x:6,y:0,text:'6',dy:13}], showDHP: true, dhpPos: [2.3, 2.3] }),
+        options: [
+          '$x + y \\le 6$; $2x + y \\ge 4$; $x \\ge 0$; $y \\ge 0$',
+          '$x + y \\ge 6$; $x + 2y \\le 4$; $x \\ge 0$; $y \\ge 0$',
+          '$x + y \\le 6$; $x + 2y \\ge 4$; $x \\ge 0$; $y \\ge 0$',
+          '$x + y \\le 6$; $x + 2y \\le 4$; $x \\ge 0$; $y \\ge 0$',
+          '$x + y \\ge 6$; $x + 2y \\ge 4$; $x \\ge 0$; $y \\ge 0$'
+        ],
+        correct: 2,
+        explanation: 'Garis atas melalui $(0, 6)$ dan $(6, 0)$ dengan arsiran di bawahnya adalah $x + y \\le 6$. Garis bawah melalui $(0, 2)$ dan $(4, 0)$ dengan arsiran di atasnya adalah $2x + 4y \\ge 8 \\Leftrightarrow x + 2y \\ge 4$.'
+      },
+      {
+        id: 33, section: 'SPtLDV', sub: 'Menentukan Persamaan dari Grafik',
+        text: 'Sistem pertidaksamaan dari grafik berikut dengan memperhatikan titik potong pada sumbu koordinat adalah ...',
+        graph: buildCartesiusSVG({ maxX: 7, maxY: 5, minY: -2, color: '#0284c7', polygons: [[[0,0],[2,0],[4.285,1.143],[0,4]]], lines: [{x1:0,y1:4,x2:6,y2:0},{x1:-1,y1:-1.5,x2:6,y2:2}], labels: [{x:0,y:4,text:'4',dx:-8,dy:3},{x:0,y:-1,text:'-1',dx:-10,dy:3},{x:2,y:0,text:'2',dy:13},{x:6,y:0,text:'6',dy:13}], showDHP: true, dhpPos: [1.5, 1.5] }),
+        options: [
+          '$2x + 3y \\le 12$; $x - 2y \\ge 2$; $x \\ge 0$; $y \\ge 0$',
+          '$3x + 2y \\le 12$; $x - 2y \\le 2$; $x \\ge 0$; $y \\ge 0$',
+          '$2x + 3y \\le 12$; $2x - y \\le 2$; $x \\ge 0$; $y \\ge 0$',
+          '$2x + 3y \\le 12$; $x - 2y \\le 2$; $x \\ge 0$; $y \\ge 0$',
+          '$2x + 3y \\ge 12$; $x - 2y \\le 2$; $x \\ge 0$; $y \\ge 0$'
+        ],
+        correct: 3,
+        explanation: 'Garis melalui $(0, 4)$ dan $(6, 0)$ menghasilkan $2x + 3y \\le 12$. Garis melalui $(0, -1)$ dan $(2, 0)$ memiliki persamaan $-x + 2y = -2 \\Leftrightarrow x - 2y = 2$; karena memuat titik $(0,0)$ ($0 - 0 \\le 2$), tandanya adalah $x - 2y \\le 2$.'
+      },
+      {
+        id: 34, section: 'SPtLDV', sub: 'Menentukan Persamaan dari Grafik',
+        text: 'Sistem pertidaksamaan yang daerah penyelesaiannya ditunjukkan oleh wilayah berlabel <strong>DHP</strong> pada gambar berikut adalah ...',
+        graph: buildCartesiusSVG({ maxX: 6, maxY: 5, color: '#b45309', polygons: [[[0,3],[4,0],[5,0]]], lines: [{x1:0,y1:3,x2:4,y2:0},{x1:0,y1:3,x2:5,y2:0}], labels: [{x:0,y:3,text:'3',dx:-8,dy:3},{x:4,y:0,text:'4',dy:13},{x:5,y:0,text:'5',dy:13}], showDHP: true, dhpPos: [3.3, 0.7] }),
+        options: [
+          '$3x + 4y \\le 12$; $3x + 5y \\ge 15$; $y \\ge 0$',
+          '$3x + 4y \\ge 12$; $3x + 5y \\le 15$; $y \\ge 0$',
+          '$4x + 3y \\ge 12$; $5x + 3y \\le 15$; $y \\ge 0$',
+          '$3x + 4y \\ge 12$; $3x + 5y \\ge 15$; $x \\ge 0$',
+          '$3x + 4y \\le 12$; $3x + 5y \\le 15$; $x \\ge 0$'
+        ],
+        correct: 1,
+        explanation: 'Garis bawah melalui $(0, 3)$ dan $(4, 0)$ dengan arsiran di atasnya adalah $3x + 4y \\ge 12$. Garis atas melalui $(0, 3)$ dan $(5, 0)$ dengan arsiran di bawahnya adalah $3x + 5y \\le 15$. Dibatasi sumbu $x$ ($y \\ge 0$).'
+      },
+      {
+        id: 35, section: 'SPtLDV', sub: 'Soal Cerita Pemodelan',
+        text: 'Perusahaan konveksi memproduksi kemeja ($x$) dan celana ($y$). Setiap kemeja perlu $2\\text{ m}$ kain katun dan $1\\text{ jam}$ kerja mesin; setiap celana perlu $1,5\\text{ m}$ kain katun dan $2\\text{ jam}$ kerja mesin. Persediaan kain katun $60\\text{ m}$ dan waktu mesin maksimal $50\\text{ jam}$. Model matematika (SPtLDV) dari permasalahan tersebut adalah ...',
+        options: [
+          '$4x + 3y \\le 120$; $x + 2y \\le 50$; $x \\ge 0$; $y \\ge 0$',
+          '$3x + 4y \\le 120$; $2x + y \\le 50$; $x \\ge 0$; $y \\ge 0$',
+          '$4x + 3y \\ge 120$; $x + 2y \\ge 50$; $x \\ge 0$; $y \\ge 0$',
+          '$2x + 3y \\le 60$; $x + 2y \\le 50$; $x \\ge 0$; $y \\ge 0$',
+          '$4x + 3y \\le 60$; $x + 2y \\le 50$; $x \\ge 0$; $y \\ge 0$'
+        ],
+        correct: 0,
+        explanation: 'Kendala kain: $2x + 1,5y \\le 60$ (kalikan 2 menjadi $4x + 3y \\le 120$). Kendala mesin: $x + 2y \\le 50$. Karena banyak barang tidak mungkin negatif, maka $x \\ge 0$ dan $y \\ge 0$.'
+      },
+      {
+        id: 36, section: 'SPtLDV', sub: 'Soal Cerita Pemodelan',
+        text: 'Pengusaha kue memiliki modal Rp1.200.000,00 untuk membuat kue bolu ($x$) seharga Rp30.000,00/loyang dan kue nastar ($y$) seharga Rp40.000,00/toples. Kapasitas dapur maksimal 35 unit gabungan kedua kue per hari. Model SPtLDV-nya adalah ...',
+        options: [
+          '$4x + 3y \\le 120$; $x + y \\le 35$; $x \\ge 0$; $y \\ge 0$',
+          '$3x + 4y \\ge 120$; $x + y \\ge 35$; $x \\ge 0$; $y \\ge 0$',
+          '$3x + 4y \\le 120$; $x + y \\le 35$; $x \\ge 0$; $y \\ge 0$',
+          '$3x + 4y \\le 120$; $x + y \\ge 35$; $x \\ge 0$; $y \\ge 0$',
+          '$3x + 4y \\le 35$; $x + y \\le 120$; $x \\ge 0$; $y \\ge 0$'
+        ],
+        correct: 2,
+        explanation: 'Kendala modal: $30.000x + 40.000y \\le 1.200.000$ (bagi $10.000$ menjadi $3x + 4y \\le 120$). Kendala kapasitas dapur: $x + y \\le 35$, serta $x \\ge 0, y \\ge 0$.'
+      },
+      {
+        id: 37, section: 'SPtLDV', sub: 'Soal Cerita Pemodelan',
+        text: 'Luas daerah parkir adalah $360\\text{ m}^2$. Luas parkir satu mobil kecil ($x$) adalah $6\\text{ m}^2$ dan satu bus kecil ($y$) adalah $24\\text{ m}^2$. Daya tampung maksimal 30 kendaraan. Model SPtLDV dari masalah parkir tersebut adalah ...',
+        options: [
+          '$x + 4y \\le 60$; $x + y \\le 30$; $x \\ge 0$; $y \\ge 0$',
+          '$4x + y \\le 60$; $x + y \\le 30$; $x \\ge 0$; $y \\ge 0$',
+          '$x + 4y \\ge 60$; $x + y \\le 30$; $x \\ge 0$; $y \\ge 0$',
+          '$x + 4y \\le 30$; $x + y \\le 60$; $x \\ge 0$; $y \\ge 0$',
+          '$6x + 24y \\ge 360$; $x + y \\ge 30$; $x \\ge 0$; $y \\ge 0$'
+        ],
+        correct: 0,
+        explanation: 'Kendala luas: $6x + 24y \\le 360$ (bagi 6 menjadi $x + 4y \\le 60$). Kendala daya tampung: $x + y \\le 30$, serta $x \\ge 0, y \\ge 0$.'
+      },
+      {
+        id: 38, section: 'SPtLDV', sub: 'Soal Cerita Pemodelan',
+        text: 'Pasien dianjurkan mengonsumsi paling sedikit $24\\text{ unit}$ vitamin A dan $18\\text{ unit}$ vitamin C per hari. Tablet I ($x$) mengandung $4\\text{ unit}$ vit A dan $2\\text{ unit}$ vit C; Tablet II ($y$) mengandung $3\\text{ unit}$ vit A dan $3\\text{ unit}$ vit C. Sistem pertidaksamaannya adalah ...',
+        options: [
+          '$4x + 3y \\le 24$; $2x + 3y \\le 18$; $x \\ge 0$; $y \\ge 0$',
+          '$4x + 2y \\ge 24$; $3x + 3y \\ge 18$; $x \\ge 0$; $y \\ge 0$',
+          '$4x + 3y \\ge 24$; $2x + 3y \\ge 18$; $x \\ge 0$; $y \\ge 0$',
+          '$3x + 4y \\ge 24$; $3x + 2y \\ge 18$; $x \\ge 0$; $y \\ge 0$',
+          '$4x + 3y \\ge 18$; $2x + 3y \\ge 24$; $x \\ge 0$; $y \\ge 0$'
+        ],
+        correct: 2,
+        explanation: 'Kata "paling sedikit" berarti minimal ($\\ge$). Vitamin A: $4x + 3y \\ge 24$. Vitamin C: $2x + 3y \\ge 18$, serta syarat non-negatif $x \\ge 0, y \\ge 0$.'
+      },
+      {
+        id: 39, section: 'SPtLDV', sub: 'Soal Cerita & Grafik',
+        text: 'Pedagang menjual apel ($x$, Rp20.000,00/kg) dan jeruk ($y$, Rp15.000,00/kg) dengan modal tidak lebih dari Rp900.000,00 dan daya angkut gerobak maksimal $50\\text{ kg}$. Grafik DHP yang sesuai adalah ...',
+        isGraphOptions: true,
+        options: [
+          buildCartesiusSVG({ maxX: 70, maxY: 70, minX: -10, minY: -10, step: 10, color: '#2563eb', polygons: [[[0,0],[45,0],[30,20],[0,50]]], lines: [{x1:0,y1:60,x2:45,y2:0},{x1:0,y1:50,x2:50,y2:0}], labels: [{x:0,y:60,text:'60',dx:-10,dy:3},{x:0,y:50,text:'50',dx:-10,dy:3},{x:45,y:0,text:'45',dy:13},{x:55,y:0,text:'50',dy:13}] }),
+          buildCartesiusSVG({ maxX: 70, maxY: 70, minX: -10, minY: -10, step: 10, color: '#2563eb', polygons: [[[0,50],[30,20],[0,60]]], lines: [{x1:0,y1:60,x2:45,y2:0},{x1:0,y1:50,x2:50,y2:0}], labels: [{x:0,y:60,text:'60',dx:-10,dy:3},{x:0,y:50,text:'50',dx:-10,dy:3},{x:45,y:0,text:'45',dy:13},{x:55,y:0,text:'50',dy:13}] }),
+          buildCartesiusSVG({ maxX: 70, maxY: 70, minX: -10, minY: -10, step: 10, color: '#2563eb', polygons: [[[45,0],[50,0],[30,20]]], lines: [{x1:0,y1:60,x2:45,y2:0},{x1:0,y1:50,x2:50,y2:0}], labels: [{x:0,y:60,text:'60',dx:-10,dy:3},{x:0,y:50,text:'50',dx:-10,dy:3},{x:45,y:0,text:'45',dy:13},{x:55,y:0,text:'50',dy:13}] }),
+          buildCartesiusSVG({ maxX: 70, maxY: 70, minX: -10, minY: -10, step: 10, color: '#2563eb', polygons: [[[0,70],[0,60],[30,20],[50,0],[70,0],[70,70]]], lines: [{x1:0,y1:60,x2:45,y2:0},{x1:0,y1:50,x2:50,y2:0}], labels: [{x:0,y:60,text:'60',dx:-10,dy:3},{x:0,y:50,text:'50',dx:-10,dy:3},{x:45,y:0,text:'45',dy:13},{x:55,y:0,text:'50',dy:13}] }),
+          buildCartesiusSVG({ maxX: 70, maxY: 70, minX: -10, minY: -10, step: 10, color: '#2563eb', polygons: [[[0,0],[50,0],[0,45]]], lines: [{x1:0,y1:45,x2:60,y2:0},{x1:0,y1:50,x2:50,y2:0}], labels: [{x:0,y:45,text:'45',dx:-10,dy:3},{x:0,y:50,text:'50',dx:-10,dy:3},{x:50,y:0,text:'50',dy:13},{x:60,y:0,text:'60',dy:13}] })
+        ],
+        correct: 0,
+        explanation: 'Modal: $20.000x + 15.000y \\le 900.000 \\Leftrightarrow 4x + 3y \\le 180$ (memotong di $(0,60)$ dan $(45,0)$). Kapasitas: $x + y \\le 50$ (memotong di $(0,50)$ dan $(50,0)$). Karena keduanya $\\le$, daerah arsiran berada di bawah kedua garis di kuadran I.'
+      },
+      {
+        id: 40, section: 'SPtLDV', sub: 'Soal Cerita Pemodelan',
+        text: 'Panitia karya wisata menyewa Bus A ($x$, kapasitas 40 kursi) dan Bus B ($y$, kapasitas 30 kursi) untuk mengangkut 240 siswa. Jumlah bus yang disewa paling sedikit 7 unit. Model SPtLDV-nya adalah ...',
+        options: [
+          '$4x + 3y \\le 24$; $x + y \\ge 7$; $x \\ge 0$; $y \\ge 0$',
+          '$4x + 3y \\ge 24$; $x + y \\le 7$; $x \\ge 0$; $y \\ge 0$',
+          '$4x + 3y \\ge 24$; $x + y \\ge 7$; $x \\ge 0$; $y \\ge 0$',
+          '$3x + 4y \\ge 24$; $x + y \\ge 7$; $x \\ge 0$; $y \\ge 0$',
+          '$4x + 3y \\le 24$; $x + y \\le 7$; $x \\ge 0$; $y \\ge 0$'
+        ],
+        correct: 2,
+        explanation: 'Agar seluruh 240 siswa terangkut, total kursi minimal 240: $40x + 30y \\ge 240 \\Leftrightarrow 4x + 3y \\ge 24$. Jumlah bus paling sedikit 7 unit berarti $x + y \\ge 7$, serta $x \\ge 0, y \\ge 0$.'
+      },
+
+      // ==================== BAGIAN III: SPLTV (41 - 60) ====================
+      {
+        id: 41, section: 'SPLTV', sub: 'Persamaan Langsung',
+        text: 'Himpunan penyelesaian $\\{(x, y, z)\\}$ dari sistem persamaan $x + y + z = 6$, $2x - y + z = 3$, dan $x + 2y - z = 2$ adalah ...',
+        options: ['$\\{(1, 2, 3)\\}$', '$\\{(1, 3, 2)\\}$', '$\\{(2, 1, 3)\\}$', '$\\{(2, 3, 1)\\}$', '$\\{(3, 2, 1)\\}$'],
+        correct: 0,
+        explanation: 'Jumlahkan (1) dan (3): $2x + 3y = 8$. Jumlahkan (2) dan (3): $3x + y = 5 \\Rightarrow y = 5 - 3x$. Substitusi: $2x + 3(5 - 3x) = 8 \\Rightarrow -7x = -7 \\Rightarrow x = 1$. Maka $y = 2$ dan $z = 6 - 1 - 2 = 3$. HP $= \\{(1, 2, 3)\\}$.'
+      },
+      {
+        id: 42, section: 'SPLTV', sub: 'Persamaan Langsung',
+        text: 'Diketahui $2x + 3y - z = 5$, $x - 2y + 3z = 6$, dan $3x + y + 2z = 11$. Salah satu nilai bulat untuk $x + 2y + 3z$ (dengan $x=1$) adalah ...',
+        options: ['$10$', '$12$', '$14$', '$16$', '$18$'],
+        correct: 2,
+        explanation: 'Eliminasi $z$ dari $3\\times(1) + (2)$: $7x + 7y = 21 \\Rightarrow x + y = 3$. Untuk $x = 1$, diperoleh $y = 2$, dan $z = 2(1) + 3(2) - 5 = 3$. Maka $x + 2y + 3z = 1 + 2(2) + 3(3) = 14$.'
+      },
+      {
+        id: 43, section: 'SPLTV', sub: 'Persamaan Langsung',
+        text: 'Nilai $z$ yang memenuhi sistem persamaan $3x - y + 2z = 15$, $2x + y + z = 13$, dan $x + 3y - z = 4$ adalah ...',
+        options: ['$3$', '$4$', '$5$', '$6$', '$7$'],
+        correct: 4,
+        explanation: 'Jumlahkan (2) dan (3): $3x + 4y = 17$. Dari $(1) + 2\\times(3)$: $5x + 5y = 23$. Diperoleh $x = \\frac{7}{5}$ dan $y = \\frac{16}{5}$. Substitusikan ke (2): $z = 13 - \\frac{14}{5} - \\frac{16}{5} = 13 - 6 = 7$.'
+      },
+      {
+        id: 44, section: 'SPLTV', sub: 'Persamaan Langsung',
+        text: 'Jika $(x, y, z)$ merupakan penyelesaian dari $x + y = 5$, $y + z = 7$, dan $x + z = 6$, maka nilai dari $x \\cdot y \\cdot z$ adalah ...',
+        options: ['$12$', '$18$', '$24$', '$30$', '$36$'],
+        correct: 2,
+        explanation: 'Jumlahkan ketiganya: $2(x + y + z) = 18 \\Rightarrow x + y + z = 9$. Karena $x + y = 5 \\Rightarrow z = 4$; $y + z = 7 \\Rightarrow x = 2$; $x + z = 6 \\Rightarrow y = 3$. Maka $x \\cdot y \\cdot z = 2 \\times 3 \\times 4 = 24$.'
+      },
+      {
+        id: 45, section: 'SPLTV', sub: 'Persamaan Langsung',
+        text: 'Nilai $z$ yang memenuhi sistem persamaan $4x - 2y + z = 9$, $2x + 3y - 2z = 4$, dan $x + y + z = 6$ adalah ...',
+        options: ['$\\frac{4}{3}$', '$\\frac{5}{3}$', '$2$', '$\\frac{7}{3}$', '$3$'],
+        correct: 3,
+        explanation: 'Kurangkan (1) dan (3): $3x - 3y = 3 \\Rightarrow x = y + 1$. Dari $2\\times(3) + (2)$: $4x + 5y = 16$. Substitusi $x$: $4(y + 1) + 5y = 16 \\Rightarrow 9y = 12 \\Rightarrow y = \\frac{4}{3}$ dan $x = \\frac{7}{3}$. Jadi $z = 6 - \\frac{7}{3} - \\frac{4}{3} = \\frac{7}{3}$.'
+      },
+      {
+        id: 46, section: 'SPLTV', sub: 'Persamaan Langsung',
+        text: 'Himpunan penyelesaian $\\{(x, y, z)\\}$ dari $\\frac{1}{x} + \\frac{1}{y} + \\frac{1}{z} = 6$, $\\frac{2}{x} - \\frac{1}{y} + \\frac{1}{z} = 3$, dan $\\frac{1}{x} + \\frac{2}{y} - \\frac{1}{z} = 2$ adalah ...',
+        options: ['$\\{(1, 2, 3)\\}$', '$\\{(1, \\frac{1}{2}, \\frac{1}{3})\\}$', '$\\{(\\frac{1}{2}, 1, \\frac{1}{3})\\}$', '$\\{(\\frac{1}{3}, \\frac{1}{2}, 1)\\}$', '$\\{(1, \\frac{1}{3}, \\frac{1}{2})\\}$'],
+        correct: 1,
+        explanation: 'Misalkan $a = \\frac{1}{x}, b = \\frac{1}{y}, c = \\frac{1}{z}$. Seperti pola soal nomor 41 diperoleh $a = 1, b = 2, c = 3$, sehingga $x = 1, y = \\frac{1}{2}, z = \\frac{1}{3}$.'
+      },
+      {
+        id: 47, section: 'SPLTV', sub: 'Persamaan Langsung',
+        text: 'Diketahui $2x + y - 3z = -4$, $3x - 2y + z = 5$, dan $x + 3y + 2z = 12$. Nilai dari $2x - y + z$ adalah ...',
+        options: ['$2$', '$3$', '$4$', '$5$', '$6$'],
+        correct: 2,
+        explanation: 'Eliminasi $y$ dari $2\\times(1) + (2)$: $7x - 5z = -3$. Eliminasi $y$ dari $3\\times(2) + 2\\times(3)$: $11x + 7z = 39$. Diperoleh $x = 1, z = 2, y = 0$. Nilai $2x - y + z = 2(1) - 0 + 2 = 4$.'
+      },
+      {
+        id: 48, section: 'SPLTV', sub: 'Persamaan Langsung',
+        text: 'Nilai $z$ dari sistem persamaan $x - 2y + 3z = 11$, $3x + y - z = 2$, dan $2x + 3y + 2z = 13$ adalah ...',
+        options: ['$\\frac{5}{3}$', '$\\frac{7}{3}$', '$3$', '$\\frac{11}{3}$', '$4$'],
+        correct: 3,
+        explanation: 'Eliminasi $y$ dari $(1) + 2\\times(2)$: $7x + z = 15$. Eliminasi $y$ dari $3\\times(2) - (3)$: $7x - 5z = -7$. Kurangkan kedua persamaan hasil: $6z = 22 \\Rightarrow z = \\frac{11}{3}$.'
+      },
+      {
+        id: 49, section: 'SPLTV', sub: 'Persamaan Langsung',
+        text: 'Diketahui perbandingan $x : y : z = 2 : 3 : 4$. Jika $3x + 2y - z = 16$, nilai dari $x + y + z$ adalah ...',
+        options: ['$9$', '$12$', '$15$', '$18$', '$27$'],
+        correct: 3,
+        explanation: 'Misalkan $x = 2k, y = 3k, z = 4k$. Substitusikan ke persamaan: $3(2k) + 2(3k) - 4k = 16 \\Rightarrow 6k + 6k - 4k = 16 \\Rightarrow 8k = 16 \\Rightarrow k = 2$. Nilai $x + y + z = 2k + 3k + 4k = 9k = 9(2) = 18$.'
+      },
+      {
+        id: 50, section: 'SPLTV', sub: 'Persamaan Langsung',
+        text: 'Jika $2a + b + c = 11$, $a + 2b + c = 12$, dan $a + b + 2c = 13$, maka nilai dari $a + b + c$ adalah ...',
+        options: ['$6$', '$8$', '$9$', '$12$', '$36$'],
+        correct: 2,
+        explanation: 'Jumlahkan ketiga persamaan secara langsung: $4a + 4b + 4c = 36 \\Rightarrow 4(a + b + c) = 36$. Bagi kedua ruas dengan 4 diperoleh $a + b + c = 9$.'
+      },
+      {
+        id: 51, section: 'SPLTV', sub: 'Soal Cerita',
+        text: 'Rina membeli 2 buku, 1 pulpen, dan 3 penggaris seharga Rp19.000,00. Sinta membeli 1 buku, 2 pulpen, dan 2 penggaris seharga Rp17.000,00. Tono membeli 3 buku, 2 pulpen, dan 1 penggaris seharga Rp22.000,00. Jika Budi membeli 6 buku, 5 pulpen, dan 6 penggaris di toko yang sama, ia harus membayar ...',
+        options: ['Rp54.000,00', 'Rp56.000,00', 'Rp58.000,00', 'Rp60.000,00', 'Rp62.000,00'],
+        correct: 2,
+        explanation: 'Perhatikan jumlah belanja Rina, Sinta, dan Tono: $(2b + p + 3g) + (b + 2p + 2g) + (3b + 2p + g) = 6b + 5p + 6g$, yang tepat sama dengan belanjaan Budi! Jadi totalnya $= 19.000 + 17.000 + 22.000 = \\text{Rp}58.000,00$.'
+      },
+      {
+        id: 52, section: 'SPLTV', sub: 'Soal Cerita',
+        text: 'Jumlah umur Ayah, Ibu, dan Kakak saat ini adalah 95 tahun. Umur Ayah 5 tahun lebih tua dari Ibu, dan jumlah umur Ibu dan Kakak adalah 53 tahun. Umur Ayah, Ibu, dan Kakak berturut-turut adalah ...',
+        options: ['40, 35, dan 18 tahun', '42, 37, dan 16 tahun', '43, 38, dan 15 tahun', '44, 39, dan 14 tahun', '45, 40, dan 13 tahun'],
+        correct: 1,
+        explanation: 'Dari $A + I + K = 95$ dan $I + K = 53$, diperoleh $A = 95 - 53 = 42$ tahun. Karena $A = I + 5$, maka $I = 42 - 5 = 37$ tahun, dan $K = 53 - 37 = 16$ tahun.'
+      },
+      {
+        id: 53, section: 'SPLTV', sub: 'Soal Cerita',
+        text: 'Sebuah bilangan terdiri dari 3 angka dengan jumlah ketiga angkanya 15. Angka ratusan ditambah puluhan sama dengan 2 kali angka satuan. Jika angka ratusan dan satuan ditukar, bilangan baru bernilai 198 lebih besar dari semula. Bilangan tersebut adalah ...',
+        options: ['$285$', '$375$', '$465$', '$573$', '$645$'],
+        correct: 1,
+        explanation: 'Misal bilangan $\\overline{abc}$: $a + b + c = 15$ dan $a + b = 2c \\Rightarrow 3c = 15 \\Rightarrow c = 5$, sehingga $a + b = 10$. Pertukaran angka: $(100c + 10b + a) - (100a + 10b + c) = 198 \\Rightarrow 99(c - a) = 198 \\Rightarrow c - a = 2 \\Rightarrow a = 3$, maka $b = 7$. Bilangannya $375$.'
+      },
+      {
+        id: 54, section: 'SPLTV', sub: 'Soal Cerita',
+        text: 'Mesin A, B, dan C bersama-sama memproduksi 222 unit/hari. Mesin A dan B saja menghasilkan 159 unit/hari, sedangkan Mesin B dan C saja menghasilkan 147 unit/hari. Produksi Mesin A, B, dan C berturut-turut per hari adalah ...',
+        options: ['70, 89, dan 63 unit', '75, 84, dan 63 unit', '80, 79, dan 63 unit', '84, 75, dan 63 unit', '63, 84, dan 75 unit'],
+        correct: 1,
+        explanation: '$A + B + C = 222$. Karena $A + B = 159 \\Rightarrow C = 222 - 159 = 63$. Karena $B + C = 147 \\Rightarrow B = 147 - 63 = 84$, maka $A = 159 - 84 = 75$.'
+      },
+      {
+        id: 55, section: 'SPLTV', sub: 'Soal Cerita',
+        text: 'Keliling segitiga $ABC$ adalah $42\\text{ cm}$. Panjang sisi $AB$ adalah $2\\text{ cm}$ lebih panjang dari $BC$, dan sisi $AC$ sama dengan jumlah $BC$ dan $4\\text{ cm}$. Panjang sisi $AB$, $BC$, dan $AC$ berturut-turut adalah ...',
+        options: ['$12\\text{ cm}, 14\\text{ cm}, 16\\text{ cm}$', '$14\\text{ cm}, 12\\text{ cm}, 16\\text{ cm}$', '$15\\text{ cm}, 13\\text{ cm}, 14\\text{ cm}$', '$16\\text{ cm}, 12\\text{ cm}, 14\\text{ cm}$', '$16\\text{ cm}, 14\\text{ cm}, 12\\text{ cm}$'],
+        correct: 1,
+        explanation: '$AB + BC + AC = 42 \\Rightarrow (BC + 2) + BC + (BC + 4) = 42 \\Rightarrow 3BC + 6 = 42 \\Rightarrow BC = 12\\text{ cm}$. Maka $AB = 14\\text{ cm}$ dan $AC = 16\\text{ cm}$.'
+      },
+      {
+        id: 56, section: 'SPLTV', sub: 'Soal Cerita',
+        text: 'Dalam pertandingan basket, tim Garuda mencetak 86 poin dari 43 tembakan masuk (lemparan bebas $x$ bernilai 1 poin, tembakan dalam garis $y$ bernilai 2 poin, dan tembakan tiga angka $z$ bernilai 3 poin). Persamaan hubungan total poinnya adalah ...',
+        options: ['$x + 2y + 3z = 43$', '$x + 2y + 3z = 86$', '$3x + 2y + z = 86$', '$x + 3y + 2z = 86$', '$2x + y + 3z = 86$'],
+        correct: 1,
+        explanation: 'Setiap tembakan $x$ menyumbang 1 poin, $y$ menyumbang 2 poin, dan $z$ menyumbang 3 poin dengan total skor 86, sehingga persamaannya adalah $x + 2y + 3z = 86$.'
+      },
+      {
+        id: 57, section: 'SPLTV', sub: 'Soal Cerita',
+        text: 'Pak Hendra menginvestasikan Rp100.000.000,00 pada Deposito (bunga $5\%$), Obligasi ($7\%$), dan Reksa Dana ($9\%$) dengan total keuntungan Rp6.800.000,00/tahun. Jika dana Obligasi sama dengan jumlah dana Deposito dan Reksa Dana, dana pada Deposito, Obligasi, dan Reksa Dana berturut-turut adalah ...',
+        options: ['Rp20 jt, Rp50 jt, Rp30 jt', 'Rp25 jt, Rp50 jt, Rp25 jt', 'Rp30 jt, Rp50 jt, Rp20 jt', 'Rp35 jt, Rp50 jt, Rp15 jt', 'Rp40 jt, Rp50 jt, Rp10 jt'],
+        correct: 2,
+        explanation: '$D + O + R = 100$ dan $O = D + R \\Rightarrow 2O = 100 \\Rightarrow O = 50$ juta, sehingga $D + R = 50$. Dari bunga: $5D + 7(50) + 9R = 680 \\Rightarrow 5(50 - R) + 9R = 330 \\Rightarrow 4R = 80 \\Rightarrow R = 20$ juta dan $D = 30$ juta.'
+      },
+      {
+        id: 58, section: 'SPLTV', sub: 'Soal Cerita',
+        text: 'Paket parsel I ($2\\text{ kg}$ apel, $1\\text{ kg}$ jeruk, $1\\text{ kg}$ pir) seharga Rp105.000,00; Paket II ($1\\text{ kg}$ apel, $2\\text{ kg}$ jeruk, $1\\text{ kg}$ pir) seharga Rp95.000,00; Paket III ($1\\text{ kg}$ apel, $1\\text{ kg}$ jeruk, $2\\text{ kg}$ pir) seharga Rp100.000,00. Total harga untuk $3\\text{ kg}$ apel, $2\\text{ kg}$ jeruk, dan $2\\text{ kg}$ pir adalah ...',
+        options: ['Rp165.000,00', 'Rp170.000,00', 'Rp175.000,00', 'Rp180.000,00', 'Rp185.000,00'],
+        correct: 3,
+        explanation: 'Jumlahkan ketiga paket: $4(a + j + p) = 300.000 \\Rightarrow a + j + p = 75.000$. Kurangkan $(a + j + p)$ dari Paket I: $a = 105.000 - 75.000 = 30.000$. Maka $3a + 2j + 2p = 2(a + j + p) + a = 150.000 + 30.000 = \\text{Rp}180.000,00$.'
+      },
+      {
+        id: 59, section: 'SPLTV', sub: 'Soal Cerita',
+        text: 'Ali dan Budi mengecat gedung selesai dalam 6 hari; Budi dan Candra selesai dalam 8 hari; Ali dan Candra selesai dalam 12 hari. Waktu yang dibutuhkan jika mereka bertiga bekerja bersama-sama adalah ...',
+        options: ['$4\\frac{1}{3}$ hari', '$4\\frac{2}{3}$ hari', '$5$ hari', '$5\\frac{1}{3}$ hari', '$5\\frac{2}{3}$ hari'],
+        correct: 3,
+        explanation: 'Laju kerja: $\\frac{1}{A} + \\frac{1}{B} = \\frac{1}{6}$, $\\frac{1}{B} + \\frac{1}{C} = \\frac{1}{8}$, $\\frac{1}{A} + \\frac{1}{C} = \\frac{1}{12}$. Dijumlahkan: $2(\\frac{1}{A} + \\frac{1}{B} + \\frac{1}{C}) = \\frac{4 + 3 + 2}{24} = \\frac{9}{24} = \\frac{3}{8} \\Rightarrow \\frac{1}{A} + \\frac{1}{B} + \\frac{1}{C} = \\frac{3}{16}$. Waktu bersama $= \\frac{16}{3} = 5\\frac{1}{3}$ hari.'
+      },
+      {
+        id: 60, section: 'SPLTV', sub: 'Soal Cerita',
+        text: 'Harga 3 donat cokelat, 2 keju, 1 stroberi adalah Rp37.000,00. Harga 2 cokelat, 3 keju, 2 stroberi adalah Rp44.000,00. Harga 1 cokelat, 2 keju, 3 stroberi adalah Rp39.000,00. Jika Dinda membeli masing-masing 2 donat dengan uang Rp50.000,00, kembalian yang diterima Dinda adalah ...',
+        options: ['Rp8.000,00', 'Rp10.000,00', 'Rp12.000,00', 'Rp14.000,00', 'Rp16.000,00'],
+        correct: 2,
+        explanation: 'Jumlahkan paket pertama dan ketiga: $(3c + 2k + s) + (c + 2k + 3s) = 4c + 4k + 4s = 37.000 + 39.000 = 76.000$. Bagi 2 diperoleh harga masing-masing 2 donat: $2c + 2k + 2s = 38.000$. Kembalian Dinda $= 50.000 - 38.000 = \\text{Rp}12.000,00$.'
+      }
+    ];
+
+    // =========================================================================
+    // STATE & PERSISTENCE (INDEXEDDB + FIRESTORE FALLBACK UNTUK ANTI-RELOAD/OFFLINE)
+    // =========================================================================
+    const DB_NAME = 'KuisMatematikaKelasX_DB';
+    const STORE_NAME = 'quiz_state';
+    const STATE_KEY = 'user_progress_v1';
+
+    let appState = {
+      currentIndex: 0,
+      answers: {} // format: { [questionId]: selectedOptionIndex }
+    };
+
+    // IndexedDB Wrapper (100% tahan reload & offline tanpa localStorage)
+    function openIDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveToIDB(data) {
+      try {
+        const db = await openIDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).put(data, STATE_KEY);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (err) {
+        console.warn('IDB Save Warning:', err);
+      }
+    }
+
+    async function loadFromIDB() {
+      try {
+        const db = await openIDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).get(STATE_KEY);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (err) {
+        console.warn('IDB Load Warning:', err);
+        return null;
+      }
+    }
+
+    // Firestore Sync (Optional jika tersedia konfigurasi environment & online)
+    let firestoreDocRef = null;
+    let currentUser = null;
+
+    async function initCloudSync() {
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+          const app = initializeApp(firebaseConfig);
+          const auth = getAuth(app);
+          const db = getFirestore(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            const cred = await signInWithCustomToken(auth, __initial_auth_token);
+            currentUser = cred.user;
+          } else {
+            const cred = await signInAnonymously(auth);
+            currentUser = cred.user;
+          }
+
+          if (currentUser) {
+            firestoreDocRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'quiz_progress', 'spl_kelas10');
+            if (navigator.onLine) {
+              const snap = await getDoc(firestoreDocRef);
+              if (snap.exists()) {
+                const cloudData = snap.data();
+                if (cloudData && cloudData.answers && Object.keys(cloudData.answers).length > Object.keys(appState.answers).length) {
+                  appState = {
+                    currentIndex: cloudData.currentIndex ?? appState.currentIndex,
+                    answers: cloudData.answers
+                  };
+                  await saveToIDB(appState);
+                  renderAll();
+                }
+              }
+            }
+          }
+        }
+      } catch (err) {
+        // Tetap berjalan mulus dengan IndexedDB saat offline
+      }
+    }
+
+    async function persistState() {
+      updateSaveIndicator('Menyimpan...');
+      await saveToIDB(appState);
+
+      if (firestoreDocRef && currentUser && navigator.onLine) {
+        try {
+          await setDoc(firestoreDocRef, {
+            currentIndex: appState.currentIndex,
+            answers: appState.answers,
+            updatedAt: Date.now()
+          }, { merge: true });
+        } catch (e) {
+          // Abaikan jika jaringan putus tiba-tiba, karena IDB sudah tersimpan
+        }
+      }
+      updateSaveIndicator(navigator.onLine ? 'Tersimpan Otomatis' : 'Mode Offline (Tersimpan Lokal)');
+    }
+
+    function updateSaveIndicator(text) {
+      const el = document.getElementById('saveStatusText');
+      if (el) el.textContent = text;
+    }
+
+    window.addEventListener('online', () => updateSaveIndicator('Online • Tersimpan Otomatis'));
+    window.addEventListener('offline', () => updateSaveIndicator('Jaringan Putus • Progres Aman di Perangkat'));
+
+    // =========================================================================
+    // RENDER & INTERAKSI UI
+    // =========================================================================
+    const LETTERS = ['A', 'B', 'C', 'D', 'E'];
+
+    window.selectOption = async function(optIndex) {
+      const q = QUESTIONS[appState.currentIndex];
+      appState.answers[q.id] = optIndex;
+      renderQuestion();
+      renderNavGrid();
+      updateStats();
+      await persistState();
+    };
+
+    window.goToQuestion = async function(index) {
+      if (index >= 0 && index < QUESTIONS.length) {
+        appState.currentIndex = index;
+        renderAll();
+        await persistState();
+      }
+    };
+
+    window.prevQuestion = function() {
+      if (appState.currentIndex > 0) {
+        window.goToQuestion(appState.currentIndex - 1);
+      }
+    };
+
+    window.nextQuestion = function() {
+      if (appState.currentIndex < QUESTIONS.length - 1) {
+        window.goToQuestion(appState.currentIndex + 1);
+      }
+    };
+
+    window.switchSection = function(sectionName) {
+      const targetIdx = QUESTIONS.findIndex(q => q.section === sectionName);
+      if (targetIdx !== -1) {
+        window.goToQuestion(targetIdx);
+      }
+    };
+
+    window.openResetModal = function() {
+      document.getElementById('resetModal').classList.remove('hidden');
+    };
+
+    window.closeResetModal = function() {
+      document.getElementById('resetModal').classList.add('hidden');
+    };
+
+    window.confirmReset = async function() {
+      appState = { currentIndex: 0, answers: {} };
+      closeResetModal();
+      renderAll();
+      await persistState();
+    };
+
+    function renderTabs(activeSection) {
+      ['SPLDV', 'SPtLDV', 'SPLTV'].forEach(sec => {
+        const btn = document.getElementById(`tab-${sec}`);
+        if (sec === activeSection) {
+          btn.className = 'px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-sm transition whitespace-nowrap';
+        } else {
+          btn.className = 'px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-200/70 transition whitespace-nowrap';
+        }
+      });
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[appState.currentIndex];
+      const userAnswer = appState.answers[q.id];
+      const isAnswered = userAnswer !== undefined;
+
+      renderTabs(q.section);
+
+      document.getElementById('questionBadge').textContent = q.section;
+      document.getElementById('questionSubBadge').textContent = q.sub;
+      document.getElementById('questionCounter').textContent = `Soal ${appState.currentIndex + 1} dari ${QUESTIONS.length}`;
+      document.getElementById('questionText').innerHTML = q.text;
+
+      // Grafik pada soal (jika ada)
+      const graphContainer = document.getElementById('questionGraphContainer');
+      const graphBox = document.getElementById('questionGraph');
+      if (q.graph) {
+        graphContainer.classList.remove('hidden');
+        graphBox.innerHTML = q.graph;
+      } else {
+        graphContainer.classList.add('hidden');
+        graphBox.innerHTML = '';
+      }
+
+      // Render Opsi A - E
+      const optionsContainer = document.getElementById('optionsContainer');
+      if (q.isGraphOptions) {
+        optionsContainer.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5';
+      } else {
+        optionsContainer.className = 'space-y-3';
+      }
+
+      optionsContainer.innerHTML = q.options.map((opt, idx) => {
+        let cardStyle = 'border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40';
+        let badgeStyle = 'bg-slate-100 text-slate-700 border-slate-200';
+        let statusTag = '';
+
+        if (isAnswered) {
+          if (idx === q.correct) {
+            cardStyle = 'border-emerald-500 bg-emerald-50/70 ring-1 ring-emerald-500';
+            badgeStyle = 'bg-emerald-600 text-white border-emerald-600';
+            statusTag = '<span class="ml-auto text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md">✓ Benar</span>';
+          } else if (idx === userAnswer && idx !== q.correct) {
+            cardStyle = 'border-rose-500 bg-rose-50/70 ring-1 ring-rose-500';
+            badgeStyle = 'bg-rose-600 text-white border-rose-600';
+            statusTag = '<span class="ml-auto text-xs font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-md">✕ Pilihanmu</span>';
+          } else {
+            cardStyle = 'border-slate-200 bg-slate-50/60 opacity-75';
+          }
+        }
+
+        if (q.isGraphOptions) {
+          return `
+            <button onclick="selectOption(${idx})" class="text-left p-3 rounded-2xl border-2 transition-all flex flex-col gap-2 ${cardStyle}">
+              <div class="flex items-center justify-between w-full">
+                <span class="w-7 h-7 rounded-lg border flex items-center justify-center text-xs font-bold ${badgeStyle}">
+                  ${LETTERS[idx]}
+                </span>
+                ${statusTag}
+              </div>
+              <div class="w-full bg-white rounded-xl p-1.5 border border-slate-100">
+                ${opt}
+              </div>
+            </button>
+          `;
+        }
+
+        return `
+          <button onclick="selectOption(${idx})" class="w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 transition-all flex items-center gap-3.5 ${cardStyle}">
+            <span class="w-8 h-8 shrink-0 rounded-xl border flex items-center justify-center text-sm font-bold ${badgeStyle}">
+              ${LETTERS[idx]}
+            </span>
+            <span class="text-sm sm:text-base text-slate-800 font-medium leading-snug">${opt}</span>
+            ${statusTag}
+          </button>
+        `;
+      }).join('');
+
+      // Umpan Balik Langsung & Pembahasan
+      const feedbackContainer = document.getElementById('feedbackContainer');
+      if (isAnswered) {
+        const isCorrect = userAnswer === q.correct;
+        feedbackContainer.classList.remove('hidden');
+
+        if (isCorrect) {
+          feedbackContainer.className = 'mt-6 rounded-2xl border border-emerald-200 bg-emerald-50/80 p-4 sm:p-5';
+          document.getElementById('feedbackIcon').className = 'w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-sm';
+          document.getElementById('feedbackIcon').textContent = '✓';
+          document.getElementById('feedbackTitle').className = 'font-bold text-base text-emerald-800';
+          document.getElementById('feedbackTitle').textContent = `Jawaban Benar! (${LETTERS[q.correct]})`;
+        } else {
+          feedbackContainer.className = 'mt-6 rounded-2xl border border-rose-200 bg-rose-50/80 p-4 sm:p-5';
+          document.getElementById('feedbackIcon').className = 'w-7 h-7 rounded-full bg-rose-600 text-white flex items-center justify-center font-bold text-sm';
+          document.getElementById('feedbackIcon').textContent = '✕';
+          document.getElementById('feedbackTitle').className = 'font-bold text-base text-rose-800';
+          document.getElementById('feedbackTitle').textContent = `Kurang Tepat — Jawaban yang benar adalah ${LETTERS[q.correct]}`;
+        }
+        document.getElementById('explanationText').innerHTML = q.explanation;
+      } else {
+        feedbackContainer.classList.add('hidden');
+      }
+
+      // Tombol Prev / Next
+      document.getElementById('btnPrev').disabled = appState.currentIndex === 0;
+      document.getElementById('btnNext').disabled = appState.currentIndex === QUESTIONS.length - 1;
+
+      // Render ulang rumus MathJax
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([optionsContainer, document.getElementById('questionText'), document.getElementById('explanationText')]).catch(() => {});
+      }
+    }
+
+    function renderNavGrid() {
+      const navGrid = document.getElementById('navGrid');
+      const activeSection = QUESTIONS[appState.currentIndex].section;
+
+      let sectionAnswered = 0;
+      let sectionTotal = 0;
+
+      navGrid.innerHTML = QUESTIONS.map((q, idx) => {
+        if (q.section === activeSection) {
+          sectionTotal++;
+          if (appState.answers[q.id] !== undefined) sectionAnswered++;
+        }
+
+        const ans = appState.answers[q.id];
+        const isCurrent = idx === appState.currentIndex;
+        let btnClass = 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+
+        if (ans !== undefined) {
+          if (ans === q.correct) {
+            btnClass = 'bg-emerald-500 text-white border-emerald-600 hover:bg-emerald-600';
+          } else {
+            btnClass = 'bg-rose-500 text-white border-rose-600 hover:bg-rose-600';
+          }
+        }
+
+        if (isCurrent) {
+          btnClass += ' ring-2 ring-indigo-600 ring-offset-1 font-extrabold';
+        }
+
+        return `
+          <button onclick="goToQuestion(${idx})" title="Soal ${q.id} (${q.section})" class="h-9 rounded-xl border text-xs font-semibold transition flex items-center justify-center ${btnClass}">
+            ${q.id}
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('sectionProgressLabel').textContent = `${activeSection}: ${sectionAnswered}/${sectionTotal}`;
+    }
+
+    function updateStats() {
+      let correctCount = 0;
+      let wrongCount = 0;
+
+      QUESTIONS.forEach(q => {
+        const ans = appState.answers[q.id];
+        if (ans !== undefined) {
+          if (ans === q.correct) correctCount++;
+          else wrongCount++;
+        }
+      });
+
+      const totalAnswered = correctCount + wrongCount;
+      const percent = Math.round((totalAnswered / QUESTIONS.length) * 100);
+
+      document.getElementById('scoreCorrect').textContent = `Benar: ${correctCount}`;
+      document.getElementById('scoreWrong').textContent = `Salah: ${wrongCount}`;
+      document.getElementById('scoreProgress').textContent = `${totalAnswered}/${QUESTIONS.length}`;
+      document.getElementById('progressPercent').textContent = `${percent}%`;
+      document.getElementById('progressBar').style.width = `${percent}%`;
+    }
+
+    function renderAll() {
+      renderQuestion();
+      renderNavGrid();
+      updateStats();
+    }
+
+    // =========================================================================
+    // INISIALISASI APLIKASI
+    // =========================================================================
+    (async function init() {
+      const saved = await loadFromIDB();
+      if (saved && typeof saved === 'object') {
+        appState = {
+          currentIndex: typeof saved.currentIndex === 'number' ? saved.currentIndex : 0,
+          answers: saved.answers || {}
+        };
+      }
+      renderAll();
+      initCloudSync();
+    })();
+  </script>
+</body>
+</html>
